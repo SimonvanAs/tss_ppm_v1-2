@@ -46,6 +46,10 @@ export function WorkflowSettings() {
   };
 
   const updateReviewCycle = (field, value) => {
+    // Clear any validation error when user modifies the form
+    if (error) {
+      setError(null);
+    }
     setSettings({
       ...settings,
       workflow: {
@@ -59,6 +63,10 @@ export function WorkflowSettings() {
   };
 
   const updateApprovals = (field, value) => {
+    // Clear any validation error when user modifies the form
+    if (error) {
+      setError(null);
+    }
     setSettings({
       ...settings,
       workflow: {
@@ -72,6 +80,10 @@ export function WorkflowSettings() {
   };
 
   const updateSignatures = (field, value) => {
+    // Clear any validation error when user modifies the form
+    if (error) {
+      setError(null);
+    }
     setSettings({
       ...settings,
       workflow: {
@@ -85,6 +97,10 @@ export function WorkflowSettings() {
   };
 
   const updateNotifications = (field, value) => {
+    // Clear any validation error when user modifies the form
+    if (error) {
+      setError(null);
+    }
     setSettings({
       ...settings,
       notifications: {

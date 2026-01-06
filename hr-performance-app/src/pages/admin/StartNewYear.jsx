@@ -303,7 +303,7 @@ export function StartNewYear() {
           {/* Action Buttons */}
           <div className="button-group">
             <button onClick={handleReset} className="admin-btn admin-btn-secondary">
-              {t('common.back')}
+              {t('common.goBack')}
             </button>
             <button
               onClick={handleCreateClick}
