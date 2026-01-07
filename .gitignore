@@ -50,6 +50,8 @@ playwright-report/
 test-results/
 hr-performance-app/playwright-report/
 hr-performance-app/test-results/
+coverage/
+hr-performance-app/coverage/
 
 # Claude Code local settings
 .claude/

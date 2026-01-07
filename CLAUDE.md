@@ -74,7 +74,7 @@ docker compose up --build
 
 ```
 tss_ppm/
-├── hr-performance-app/
+├── hr-performance-app/       # Frontend React application
 │   ├── src/
 │   │   ├── components/       # React components (Header, Navigation, ProtectedRoute, etc.)
 │   │   ├── contexts/         # React contexts (Auth, Form, Language, Whisper, Review)
@@ -87,18 +87,25 @@ tss_ppm/
 │   │   ├── test/             # Test setup and utilities
 │   │   ├── App.jsx           # Main app with React Router
 │   │   └── App.css           # Global styles
-│   ├── public/               # Static assets (silent-check-sso.html for Keycloak)
+│   ├── public/               # Static assets (TSS_logo.png, silent-check-sso.html)
 │   ├── e2e/                  # Playwright E2E tests
 │   ├── server/               # Whisper server (Python)
 │   └── package.json
-├── api/                      # Backend API (Fastify + Prisma) - Phase 1-3
+├── api/                      # Backend API (Fastify + Prisma)
 │   ├── src/                  # API source code
 │   └── prisma/               # Database schema and migrations
-├── Dockerfile.frontend       # Frontend container
-├── Dockerfile.whisper        # Whisper server container
+├── docs/                     # Documentation
+│   ├── planning/             # ROADMAP.md, GAP_ANALYSIS.md, technical plans
+│   ├── reference/            # Competency frameworks, original requirements
+│   ├── DEPLOYMENT.md         # Deployment guide
+│   ├── USER_GUIDE.md         # End-user documentation
+│   └── SECURITY_AUDIT.md     # Security documentation
+├── keycloak/                 # Keycloak themes and configuration
+├── scripts/                  # Development helper scripts
+├── testdata-files/           # Test data for bulk import testing
 ├── docker-compose.yml        # Multi-service orchestration
+├── Dockerfile.*              # Container definitions (api, frontend, whisper)
 ├── nginx.conf.example        # Example Nginx reverse proxy config
-├── ROADMAP.md                # Implementation roadmap
 └── .github/workflows/        # CI/CD pipelines
 ```
 
@@ -245,7 +252,7 @@ See `.env.example` for full list.
 
 ## Implementation Phases
 
-See `ROADMAP.md` for detailed implementation plan.
+See `docs/planning/ROADMAP.md` for detailed implementation plan.
 
 - **Phase 1**: Infrastructure (API, Database, Keycloak) ✅
 - **Phase 2**: Core Backend API ✅
