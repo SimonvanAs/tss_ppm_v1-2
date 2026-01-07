@@ -37,7 +37,7 @@ test.describe('TSS PPM Application', () => {
   });
 
   test('should have Plausible analytics script', async ({ page }) => {
-    const plausibleScript = page.locator('script[src*="plausible.io"]');
+    const plausibleScript = page.locator('script[src*="plausible.oranjeolifant.nl"]');
     await expect(plausibleScript).toHaveCount(1);
   });
 
