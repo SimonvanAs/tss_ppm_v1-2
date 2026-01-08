@@ -18,6 +18,11 @@ const envSchema = z.object({
 
   // JWT (for development/testing without Keycloak)
   JWT_SECRET: z.string().optional(),
+
+  // Anthropic AI
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_RATE_LIMIT_MAX: z.string().default('10').transform(Number),
+  AI_RATE_LIMIT_WINDOW: z.string().default('60000').transform(Number),
 });
 
 const parseEnv = () => {
@@ -52,6 +57,12 @@ export const config = {
   corsOrigins: env.CORS_ORIGINS.split(',').map((origin) => origin.trim()),
 
   jwtSecret: env.JWT_SECRET,
+
+  ai: {
+    apiKey: env.ANTHROPIC_API_KEY,
+    rateLimitMax: env.AI_RATE_LIMIT_MAX,
+    rateLimitWindow: env.AI_RATE_LIMIT_WINDOW,
+  },
 
   // Feature flags
   features: {

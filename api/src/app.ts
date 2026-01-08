@@ -18,6 +18,7 @@ import { adminRoutes } from './modules/admin/admin.routes.js';
 import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { calibrationRoutes } from './modules/calibration/calibration.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { aiRoutes } from './modules/ai/ai.routes.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -100,6 +101,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(adminRoutes, { prefix: '/api/v1/admin' });
   await app.register(analyticsRoutes, { prefix: '/api/v1/analytics' });
   await app.register(calibrationRoutes, { prefix: '/api/v1/calibration' });
+  await app.register(aiRoutes, { prefix: '/api/v1/ai' });
 
   // Global error handler
   app.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {

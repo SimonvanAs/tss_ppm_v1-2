@@ -1110,7 +1110,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Super Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
