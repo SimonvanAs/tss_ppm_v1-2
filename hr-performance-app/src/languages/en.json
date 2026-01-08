@@ -10,6 +10,16 @@
     "calibration": "Calibration",
     "admin": "Admin"
   },
+  "sidebar": {
+    "main": "Main",
+    "manager": "Manager",
+    "hr": "HR",
+    "admin": "Admin",
+    "opcosBUs": "OpCos & BUs",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "openMenu": "Open menu"
+  },
   "pages": {
     "myReviews": {
       "title": "My Reviews",

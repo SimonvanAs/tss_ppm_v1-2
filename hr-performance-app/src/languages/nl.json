@@ -10,6 +10,16 @@
     "calibration": "Kalibratie",
     "admin": "Beheer"
   },
+  "sidebar": {
+    "main": "Hoofd",
+    "manager": "Manager",
+    "hr": "HR",
+    "admin": "Beheer",
+    "opcosBUs": "OpCos & BUs",
+    "collapse": "Zijbalk inklappen",
+    "expand": "Zijbalk uitklappen",
+    "openMenu": "Menu openen"
+  },
   "pages": {
     "myReviews": {
       "title": "Mijn Beoordelingen",

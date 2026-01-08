@@ -10,6 +10,16 @@
     "calibration": "Calibración",
     "admin": "Administrar"
   },
+  "sidebar": {
+    "main": "Principal",
+    "manager": "Gerente",
+    "hr": "RRHH",
+    "admin": "Admin",
+    "opcosBUs": "OpCos y BUs",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral",
+    "openMenu": "Abrir menú"
+  },
   "pages": {
     "myReviews": {
       "title": "Mis Evaluaciones",

@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { DevRoleSwitcher } from './DevRoleSwitcher';
 import './Header.css';
 
-export function Header() {
+export function Header({ onMenuClick, showMenuButton = false }) {
   const { activeBackend, setActiveBackend, isModelLoading } = useWhisperContext();
   const { t, language, setLanguage, languageNames, availableLanguages } = useLanguage();
   const { progress, updateFormData } = useForm();
@@ -37,6 +37,17 @@ export function Header() {
     <header className="header" role="banner">
       <div className="header-content">
         <div className="header-left">
+          {showMenuButton && (
+            <button
+              className="header-menu-button"
+              onClick={onMenuClick}
+              aria-label={t('sidebar.openMenu')}
+            >
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+              </svg>
+            </button>
+          )}
           <img src="/TSS_logo.png" alt="Total Specific Solutions" className="header-logo" />
           <h1 className="header-title">{t('app.title')}</h1>
         </div>
