@@ -55,6 +55,7 @@ export interface AuthUser {
   firstName?: string;
   lastName?: string;
   opcoId?: string;
+  groupAccess?: boolean; // Cross-OpCo visibility for TSS group users
   roles: string[];
   role: UserRole;        // Primary role for authorization
 }
@@ -187,7 +188,7 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
       // Try to find user in database by keycloakId or email
       let dbUser = await fastify.prisma.user.findUnique({
         where: { keycloakId },
-        select: { id: true, opcoId: true, role: true, keycloakId: true },
+        select: { id: true, opcoId: true, role: true, keycloakId: true, groupAccess: true },
       });
 
       // If not found by keycloakId and we have email, try finding by email
@@ -200,7 +201,7 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
       if (!dbUser && decoded.email) {
         const userByEmail = await fastify.prisma.user.findFirst({
           where: { email: decoded.email },
-          select: { id: true, opcoId: true, role: true, keycloakId: true },
+          select: { id: true, opcoId: true, role: true, keycloakId: true, groupAccess: true },
         });
         if (userByEmail) {
           // Update user with real keycloakId for future lookups
@@ -208,7 +209,7 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
           dbUser = await fastify.prisma.user.update({
             where: { id: userByEmail.id },
             data: { keycloakId },
-            select: { id: true, opcoId: true, role: true, keycloakId: true },
+            select: { id: true, opcoId: true, role: true, keycloakId: true, groupAccess: true },
           });
           fastify.log.info(
             { userId: dbUser.id, keycloakId, previousId: userByEmail.keycloakId },
@@ -249,7 +250,7 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
               role: mappedRole,
               opcoId: opco.id,
             },
-            select: { id: true, opcoId: true, role: true, keycloakId: true },
+            select: { id: true, opcoId: true, role: true, keycloakId: true, groupAccess: true },
           });
           fastify.log.info({ userId: dbUser.id, email: decoded.email, role: mappedRole }, 'JIT provisioned new user');
         }
@@ -257,6 +258,7 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
       const userOpcoId = dbUser?.opcoId || decoded.opco_id;
       const userRole = dbUser?.role || mappedRole;
+      const userGroupAccess = dbUser?.groupAccess || false;
 
       request.user = {
         id: dbUser?.id,
@@ -265,16 +267,18 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
         firstName: decoded.given_name,
         lastName: decoded.family_name,
         opcoId: userOpcoId,
+        groupAccess: userGroupAccess,
         roles: allRoles,
         role: userRole,
       };
 
       // Set tenant context immediately after authentication
       const isSuperAdmin = userRole === UserRole.TSS_SUPER_ADMIN;
+      const hasGroupAccess = userGroupAccess; // Users with groupAccess can view all OpCos
       let tenantOpcoId = userOpcoId;
 
-      // Super admins can access any tenant via query param
-      if (isSuperAdmin && request.query) {
+      // Super admins and users with groupAccess can access any tenant via query param
+      if ((isSuperAdmin || hasGroupAccess) && request.query) {
         const query = request.query as Record<string, string>;
         if (query.opcoId) {
           tenantOpcoId = query.opcoId;
@@ -282,9 +286,10 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
       }
 
       // Set tenant on request (imported from tenant plugin types)
-      (request as FastifyRequest & { tenant: { opcoId: string; isSuperAdmin: boolean } }).tenant = {
+      (request as FastifyRequest & { tenant: { opcoId: string; isSuperAdmin: boolean; hasGroupAccess: boolean } }).tenant = {
         opcoId: tenantOpcoId || '',
         isSuperAdmin,
+        hasGroupAccess,
       };
     } catch (err) {
       fastify.log.warn({ err }, 'Authentication failed');

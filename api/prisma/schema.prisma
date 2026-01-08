@@ -65,6 +65,7 @@ model User {
   displayName String?
   role        UserRole @default(EMPLOYEE)
   isActive    Boolean  @default(true)
+  groupAccess Boolean  @default(false) // Cross-OpCo visibility for TSS group users
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

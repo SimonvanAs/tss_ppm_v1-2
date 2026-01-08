@@ -134,6 +134,39 @@ async function main() {
   }
   console.log(`Created/updated ${defaultFunctionTitles.length} function titles`);
 
+  // Create default Business Units for organizational hierarchy
+  const defaultBusinessUnits = [
+    { code: 'TECH', name: 'Technology', description: 'Software development and IT services' },
+    { code: 'SALES', name: 'Sales & Marketing', description: 'Sales, marketing, and business development' },
+    { code: 'OPS', name: 'Operations', description: 'Operations and service delivery' },
+    { code: 'HR', name: 'Human Resources', description: 'HR, recruitment, and people management' },
+    { code: 'FIN', name: 'Finance', description: 'Finance, accounting, and administration' },
+  ];
+
+  for (let i = 0; i < defaultBusinessUnits.length; i++) {
+    const bu = defaultBusinessUnits[i];
+    await prisma.businessUnit.upsert({
+      where: {
+        opcoId_code: {
+          opcoId: tssOpCo.id,
+          code: bu.code,
+        },
+      },
+      update: {
+        name: bu.name,
+        description: bu.description,
+      },
+      create: {
+        opcoId: tssOpCo.id,
+        code: bu.code,
+        name: bu.name,
+        description: bu.description,
+        sortOrder: i,
+      },
+    });
+  }
+  console.log(`Created/updated ${defaultBusinessUnits.length} business units`);
+
   // Only create test users and sample data in development mode
   if (!isProduction) {
     // Create test users for development

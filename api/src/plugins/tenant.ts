@@ -6,6 +6,7 @@ import { UserRole } from './auth.js';
 export interface TenantContext {
   opcoId: string;
   isSuperAdmin: boolean;
+  hasGroupAccess: boolean; // Cross-OpCo visibility for TSS group users
 }
 
 declare module 'fastify' {
@@ -23,18 +24,19 @@ const tenantPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance
     }
 
     const isSuperAdmin = request.user.role === UserRole.TSS_SUPER_ADMIN;
+    const hasGroupAccess = request.user.groupAccess || false;
 
-    // Super admins can access any tenant via query param
+    // Super admins and users with groupAccess can access any tenant via query param
     let opcoId = request.user.opcoId;
 
-    if (isSuperAdmin && request.query) {
+    if ((isSuperAdmin || hasGroupAccess) && request.query) {
       const query = request.query as Record<string, string>;
       if (query.opcoId) {
         opcoId = query.opcoId;
       }
     }
 
-    if (!opcoId && !isSuperAdmin) {
+    if (!opcoId && !isSuperAdmin && !hasGroupAccess) {
       reply.status(403).send({
         error: {
           message: 'User is not associated with an OpCo',
@@ -47,6 +49,7 @@ const tenantPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance
     request.tenant = {
       opcoId: opcoId || '',
       isSuperAdmin,
+      hasGroupAccess,
     };
   });
 };
@@ -67,8 +70,8 @@ export const withTenantFilter = (request: FastifyRequest) => {
     // Return impossible filter to prevent data leakage
     return { opcoId: '__NO_TENANT__' };
   }
-  if (request.tenant.isSuperAdmin && !request.tenant.opcoId) {
-    // Super admin without specific opco - return empty filter (all data)
+  // Super admin or user with groupAccess without specific opco - return empty filter (all data)
+  if ((request.tenant.isSuperAdmin || request.tenant.hasGroupAccess) && !request.tenant.opcoId) {
     return {};
   }
   return { opcoId: request.tenant.opcoId };
