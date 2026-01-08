@@ -610,6 +610,11 @@
     "expand": "Toon opslagwaarschuwing",
     "collapsed": "Browseropslag info"
   },
+  "opco": {
+    "label": "OpCo",
+    "select": "Selecteer OpCo",
+    "allOpCos": "Alle OpCo's"
+  },
   "common": {
     "loading": "Laden...",
     "save": "Opslaan",

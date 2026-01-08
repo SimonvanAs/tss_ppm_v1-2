@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { SidebarSection } from './SidebarSection';
 import { SidebarItem } from './SidebarItem';
 import { UserProfile } from './UserProfile';
+import { OpCoSelector } from './OpCoSelector';
 import { ManagerGuard, HRGuard, AdminGuard } from '../ProtectedRoute';
 import './Sidebar.css';
 
@@ -116,6 +117,9 @@ export function Sidebar({ isOpen, onClose }) {
 
       <aside className={sidebarClass} aria-label="Main navigation">
         <div className="sidebar-content">
+          {/* OpCo Selector - only for multi-OpCo users */}
+          <OpCoSelector collapsed={collapsed} />
+
           {/* MAIN section - all users */}
           <SidebarSection title={t('sidebar.main')} collapsed={collapsed}>
             <div onClick={handleItemClick}>

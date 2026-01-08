@@ -277,6 +277,9 @@ export function AuthProvider({ children }) {
     }
 
     apiClient.setAccessToken(null);
+    // Clear OpCo selection on logout
+    apiClient.setOpCoId(null);
+    localStorage.removeItem('tss-ppm-selected-opco');
 
     if (keycloakRef.current) {
       await keycloakRef.current.logout({

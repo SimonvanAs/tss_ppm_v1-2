@@ -610,6 +610,11 @@
     "expand": "Show storage warning",
     "collapsed": "Browser storage info"
   },
+  "opco": {
+    "label": "OpCo",
+    "select": "Select OpCo",
+    "allOpCos": "All OpCos"
+  },
   "common": {
     "loading": "Loading...",
     "save": "Save",

@@ -610,6 +610,11 @@
     "expand": "Mostrar advertencia de almacenamiento",
     "collapsed": "Info de almacenamiento"
   },
+  "opco": {
+    "label": "OpCo",
+    "select": "Seleccionar OpCo",
+    "allOpCos": "Todas las OpCos"
+  },
   "common": {
     "loading": "Cargando...",
     "save": "Guardar",

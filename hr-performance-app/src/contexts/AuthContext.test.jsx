@@ -29,6 +29,7 @@ vi.mock('keycloak-js', () => {
 vi.mock('../services/api', () => ({
   apiClient: {
     setAccessToken: vi.fn(),
+    setOpCoId: vi.fn(),
     setOnUnauthorized: vi.fn(),
   },
   authApi: {

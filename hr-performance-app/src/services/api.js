@@ -177,6 +177,7 @@ class ApiClient {
   constructor() {
     this.baseUrl = API_BASE_URL;
     this.accessToken = null;
+    this.opcoId = null;
     this.onUnauthorized = null;
     this.useMockData = isDevMode;
   }
@@ -186,6 +187,13 @@ class ApiClient {
    */
   setAccessToken(token) {
     this.accessToken = token;
+  }
+
+  /**
+   * Set the OpCo ID for multi-OpCo access
+   */
+  setOpCoId(opcoId) {
+    this.opcoId = opcoId;
   }
 
   /**
@@ -206,6 +214,10 @@ class ApiClient {
 
     if (this.accessToken) {
       headers['Authorization'] = `Bearer ${this.accessToken}`;
+    }
+
+    if (this.opcoId) {
+      headers['X-OpCo-Id'] = this.opcoId;
     }
 
     return headers;
