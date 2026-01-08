@@ -615,6 +615,17 @@
     "select": "Selecteer OpCo",
     "allOpCos": "Alle OpCo's"
   },
+  "ai": {
+    "title": "AI Suggestie",
+    "generating": "Suggestie genereren...",
+    "apply": "Toepassen",
+    "edit": "Bewerken",
+    "dismiss": "Negeren",
+    "retry": "Opnieuw",
+    "improveWithAi": "Verbeteren met AI",
+    "suggestionReady": "AI suggestie is klaar",
+    "error": "Suggestie genereren mislukt"
+  },
   "common": {
     "loading": "Laden...",
     "save": "Opslaan",

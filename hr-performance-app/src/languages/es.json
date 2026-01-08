@@ -615,6 +615,17 @@
     "select": "Seleccionar OpCo",
     "allOpCos": "Todas las OpCos"
   },
+  "ai": {
+    "title": "Sugerencia de IA",
+    "generating": "Generando sugerencia...",
+    "apply": "Aplicar",
+    "edit": "Editar",
+    "dismiss": "Descartar",
+    "retry": "Reintentar",
+    "improveWithAi": "Mejorar con IA",
+    "suggestionReady": "La sugerencia de IA está lista",
+    "error": "Error al generar sugerencia"
+  },
   "common": {
     "loading": "Cargando...",
     "save": "Guardar",

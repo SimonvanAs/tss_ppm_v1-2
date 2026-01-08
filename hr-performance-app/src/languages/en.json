@@ -615,6 +615,17 @@
     "select": "Select OpCo",
     "allOpCos": "All OpCos"
   },
+  "ai": {
+    "title": "AI Suggestion",
+    "generating": "Generating suggestion...",
+    "apply": "Apply",
+    "edit": "Edit",
+    "dismiss": "Dismiss",
+    "retry": "Retry",
+    "improveWithAi": "Improve with AI",
+    "suggestionReady": "AI suggestion is ready",
+    "error": "Failed to generate suggestion"
+  },
   "common": {
     "loading": "Loading...",
     "save": "Save",
