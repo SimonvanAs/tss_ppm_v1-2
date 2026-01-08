@@ -941,7 +941,10 @@
       "logoInvalidType": "Selecteer een afbeeldingsbestand (PNG, JPG, GIF of SVG)",
       "logoTooLarge": "Logobestand is te groot. Maximale grootte is 2MB",
       "logoUploadFailed": "Logo uploaden mislukt. Overige wijzigingen zijn opgeslagen.",
-      "uploadingLogo": "Logo uploaden..."
+      "uploadingLogo": "Logo uploaden...",
+      "deleteTitle": "OpCo Verwijderen",
+      "deleteMessage": "Weet u zeker dat u \"{{name}}\" wilt verwijderen?",
+      "deleteWarning": "Dit verwijdert alle gerelateerde configuratiegegevens (TOV-niveaus, competenties, functietitels, etc.). Deze actie kan niet ongedaan worden gemaakt."
     },
     "global": {
       "title": "Globaal Dashboard",

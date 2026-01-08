@@ -539,6 +539,7 @@ export const adminApi = {
   getOpCos: () => apiClient.get('/admin/opcos'),
   createOpCo: (data) => apiClient.post('/admin/opcos', data),
   updateOpCo: (id, data) => apiClient.patch(`/admin/opcos/${id}`, data),
+  deleteOpCo: (id) => apiClient.delete(`/admin/opcos/${id}`),
 
   // Business Units
   getBusinessUnits: () => apiClient.get('/admin/business-units'),

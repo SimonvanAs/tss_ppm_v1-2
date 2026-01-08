@@ -941,7 +941,10 @@
       "logoInvalidType": "Please select an image file (PNG, JPG, GIF, or SVG)",
       "logoTooLarge": "Logo file is too large. Maximum size is 2MB",
       "logoUploadFailed": "Failed to upload logo. Other changes were saved successfully.",
-      "uploadingLogo": "Uploading logo..."
+      "uploadingLogo": "Uploading logo...",
+      "deleteTitle": "Delete OpCo",
+      "deleteMessage": "Are you sure you want to delete \"{{name}}\"?",
+      "deleteWarning": "This will delete all related configuration data (TOV levels, competencies, function titles, etc.). This action cannot be undone."
     },
     "global": {
       "title": "Global Dashboard",

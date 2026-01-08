@@ -941,7 +941,10 @@
       "logoInvalidType": "Seleccione un archivo de imagen (PNG, JPG, GIF o SVG)",
       "logoTooLarge": "El archivo del logo es demasiado grande. El tamaño máximo es 2MB",
       "logoUploadFailed": "Error al subir el logo. Los demás cambios se guardaron correctamente.",
-      "uploadingLogo": "Subiendo logo..."
+      "uploadingLogo": "Subiendo logo...",
+      "deleteTitle": "Eliminar OpCo",
+      "deleteMessage": "¿Está seguro de que desea eliminar \"{{name}}\"?",
+      "deleteWarning": "Esto eliminará todos los datos de configuración relacionados (niveles TOV, competencias, títulos de función, etc.). Esta acción no se puede deshacer."
     },
     "global": {
       "title": "Panel Global",

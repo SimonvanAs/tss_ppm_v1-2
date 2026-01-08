@@ -284,6 +284,8 @@ export function OpCoManagement() {
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -323,6 +325,19 @@ export function OpCoManagement() {
     }
     await loadData();
     return savedOpco;
+  };
+
+  const handleDelete = async () => {
+    if (!deletingItem) return;
+    try {
+      setDeleteError(null);
+      await adminApi.deleteOpCo(deletingItem.id);
+      setDeletingItem(null);
+      await loadData();
+    } catch (err) {
+      console.error('Failed to delete OpCo:', err);
+      setDeleteError(err.message || 'Failed to delete OpCo');
+    }
   };
 
   // Filter OpCos
@@ -453,12 +468,22 @@ export function OpCoManagement() {
               </p>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '12px', borderTop: '1px solid #eee' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', paddingTop: '12px', borderTop: '1px solid #eee' }}>
               <button
                 className="admin-btn admin-btn-sm admin-btn-secondary"
                 onClick={() => handleEdit(opco)}
               >
                 {t('common.edit')}
+              </button>
+              <button
+                className="admin-btn admin-btn-sm admin-btn-icon"
+                onClick={() => setDeletingItem(opco)}
+                style={{ color: '#dc3545' }}
+                title={t('common.delete')}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
               </button>
             </div>
           </div>
@@ -491,6 +516,64 @@ export function OpCoManagement() {
           onLogoUploaded={loadData}
           t={t}
         />
+      )}
+
+      {/* Delete Confirmation */}
+      {deletingItem && (
+        <div
+          className="admin-modal-overlay"
+          onClick={() => { setDeletingItem(null); setDeleteError(null); }}
+          onKeyDown={(e) => e.key === 'Escape' && (setDeletingItem(null), setDeleteError(null))}
+          role="button"
+          tabIndex={-1}
+          aria-label="Close dialog"
+        >
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+          <div
+            className="admin-modal"
+            style={{ maxWidth: '450px' }}
+            onClick={e => e.stopPropagation()}
+            onKeyDown={e => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+          >
+            <div className="admin-modal-header">
+              <h3 id="delete-dialog-title" className="admin-modal-title">{t('admin.opcos.deleteTitle')}</h3>
+              <button
+                className="admin-modal-close"
+                onClick={() => { setDeletingItem(null); setDeleteError(null); }}
+                aria-label={t('common.close')}
+              >
+                &times;
+              </button>
+            </div>
+            <div className="admin-modal-body">
+              {deleteError && (
+                <div style={{ padding: '12px', background: '#f8d7da', color: '#721c24', borderRadius: '6px', marginBottom: '16px' }}>
+                  {deleteError}
+                </div>
+              )}
+              <p>
+                {t('admin.opcos.deleteMessage', { name: deletingItem.displayName })}
+              </p>
+              <p style={{ fontSize: '13px', color: '#666' }}>
+                {t('admin.opcos.deleteWarning')}
+              </p>
+            </div>
+            <div className="admin-modal-footer">
+              <button
+                className="admin-btn admin-btn-secondary"
+                onClick={() => { setDeletingItem(null); setDeleteError(null); }}
+              >
+                {t('common.cancel')}
+              </button>
+              <button className="admin-btn admin-btn-danger" onClick={handleDelete}>
+                {t('common.delete')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

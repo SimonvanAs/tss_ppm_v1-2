@@ -1104,6 +1104,52 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
     return opco;
   });
 
+  fastify.delete('/opcos/:id', {
+    schema: {
+      description: 'Delete an OpCo (TSS Super Admin only). Fails if OpCo has users, reviews, or other data.',
+      tags: ['Super Admin'],
+      security: [{ bearerAuth: [] }],
+    },
+    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+  }, async (request, reply) => {
+    const { id } = request.params as { id: string };
+
+    // Check for dependencies
+    const userCount = await fastify.prisma.user.count({ where: { opcoId: id } });
+    if (userCount > 0) {
+      return reply.status(400).send({
+        error: {
+          message: `Cannot delete OpCo: ${userCount} user(s) are assigned to it. Remove or reassign users first.`,
+          statusCode: 400,
+          userCount,
+        },
+      });
+    }
+
+    const reviewCount = await fastify.prisma.reviewCycle.count({ where: { opcoId: id } });
+    if (reviewCount > 0) {
+      return reply.status(400).send({
+        error: {
+          message: `Cannot delete OpCo: ${reviewCount} review(s) exist. Delete reviews first.`,
+          statusCode: 400,
+          reviewCount,
+        },
+      });
+    }
+
+    // Delete related data first
+    await fastify.prisma.$transaction(async (tx) => {
+      await tx.competencyLevel.deleteMany({ where: { opcoId: id } });
+      await tx.tovLevel.deleteMany({ where: { opcoId: id } });
+      await tx.functionTitle.deleteMany({ where: { opcoId: id } });
+      await tx.team.deleteMany({ where: { opcoId: id } });
+      await tx.businessUnit.deleteMany({ where: { opcoId: id } });
+      await tx.opCo.delete({ where: { id } });
+    });
+
+    return reply.status(204).send();
+  });
+
   // ============================================
   // OPCO SETTINGS
   // ============================================
