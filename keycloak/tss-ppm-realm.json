@@ -33,12 +33,8 @@
         "description": "HR role - can view all reviews and statistics"
       },
       {
-        "name": "opco-admin",
-        "description": "OpCo Admin - can configure OpCo settings"
-      },
-      {
-        "name": "tss-super-admin",
-        "description": "TSS Super Admin - cross-OpCo management"
+        "name": "admin",
+        "description": "Admin role - can configure OpCo settings. Cross-OpCo access requires groupAccess flag in database."
       }
     ]
   },
@@ -190,7 +186,7 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["employee", "manager", "hr", "opco-admin"],
+      "realmRoles": ["employee", "manager", "hr", "admin"],
       "attributes": {
         "opco_id": ["tss"]
       }
@@ -209,7 +205,7 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["employee", "manager", "hr", "opco-admin", "tss-super-admin"],
+      "realmRoles": ["employee", "manager", "hr", "admin"],
       "attributes": {
         "opco_id": ["tss"]
       }

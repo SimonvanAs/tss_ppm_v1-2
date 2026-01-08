@@ -64,7 +64,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     // Validate query params with Zod
     const parseResult = userQuerySchema.safeParse(request.query);
@@ -192,7 +192,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['id'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
@@ -278,7 +278,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['keycloakId', 'email', 'firstName', 'lastName'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     // Validate with Zod
     const parseResult = createUserSchema.safeParse(request.body);
@@ -294,8 +294,8 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
     const body = parseResult.data;
 
-    // Determine opcoId - use body.opcoId if TSS_SUPER_ADMIN, otherwise use tenant's opcoId
-    const opcoId = request.user.role === UserRole.TSS_SUPER_ADMIN && body.opcoId
+    // Determine opcoId - Admin with groupAccess can specify any OpCo
+    const opcoId = request.user.groupAccess && body.opcoId
       ? body.opcoId
       : request.tenant.opcoId;
 
@@ -374,7 +374,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['id'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -460,7 +460,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['id'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -544,7 +544,7 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
 
     // Users can only see their own reviews unless they're manager/HR/admin
     const isOwnProfile = request.user.keycloakId === targetUser.keycloakId;
-    const canViewOthers = [UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const canViewOthers = [UserRole.MANAGER, UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     if (!isOwnProfile && !canViewOthers) {
       return reply.status(403).send({
@@ -590,14 +590,14 @@ export const usersRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Users'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const managers = await fastify.prisma.user.findMany({
       where: {
         ...withTenantFilter(request),
         isActive: true,
         role: {
-          in: [UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN],
+          in: [UserRole.MANAGER, UserRole.HR, UserRole.ADMIN],
         },
       },
       select: {

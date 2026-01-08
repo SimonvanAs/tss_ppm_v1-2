@@ -90,7 +90,7 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify: FastifyInstan
 
     // Access control based on level
     const userRole = request.user.role;
-    const isHROrAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(userRole);
+    const isHROrAdmin = [UserRole.HR, UserRole.ADMIN].includes(userRole);
 
     // BU and Company level require HR+ access
     if ((level === 'bu' || level === 'company') && !isHROrAdmin) {
@@ -366,7 +366,7 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify: FastifyInstan
 
     // Access control
     const userRole = request.user.role;
-    const isHROrAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(userRole);
+    const isHROrAdmin = [UserRole.HR, UserRole.ADMIN].includes(userRole);
 
     if ((level === 'bu' || level === 'company') && !isHROrAdmin) {
       return reply.status(403).send({
@@ -502,7 +502,7 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify: FastifyInstan
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const query = request.query as {
       level?: 'manager' | 'bu' | 'company';
@@ -612,7 +612,7 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify: FastifyInstan
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const query = request.query as { year?: number };
     const year = query.year || new Date().getFullYear();

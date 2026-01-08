@@ -874,7 +874,7 @@ The following issues are marked as CLOSED in GitHub. This section verifies wheth
 **Status:** ✅ **COMPLETE**
 
 **Current Implementation:**
-- ✅ UserRole enum with 5 roles (`EMPLOYEE`, `MANAGER`, `HR`, `OPCO_ADMIN`, `TSS_SUPER_ADMIN`)
+- ✅ UserRole enum with 4 roles (`EMPLOYEE`, `MANAGER`, `HR`, `ADMIN`)
 - ✅ Keycloak authentication integration
 - ✅ Role-based access control (RBAC) in API
 - ✅ Protected routes with role guards (`ProtectedRoute.jsx`)

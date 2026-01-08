@@ -8,7 +8,7 @@ This document describes the complete workflow for setting up and using the TSS P
 
 - Access to the application at your deployment URL (e.g., https://ppm.tss-vms.co.uk)
 - Keycloak admin access for creating test users
-- At least one user with TSS_SUPER_ADMIN role
+- At least one user with ADMIN role and groupAccess=true (cross-OpCo access)
 
 ---
 
@@ -88,7 +88,7 @@ Users are typically created automatically when they first login via Keycloak (JI
    - Find the user in the list
    - Click **Edit**
    - Update their details:
-     - **Role**: EMPLOYEE, MANAGER, HR, or OPCO_ADMIN
+     - **Role**: EMPLOYEE, MANAGER, HR, or ADMIN
      - **Function Title**: Their job role
      - **TOV Level**: Their career level
      - **Manager**: Who they report to
@@ -112,8 +112,8 @@ The manager hierarchy determines who can review whom.
 | EMPLOYEE | View/edit own reviews, complete self-assessment |
 | MANAGER | All employee permissions + review direct reports, approve goals |
 | HR | All manager permissions + view all reviews, analytics, calibration |
-| OPCO_ADMIN | All HR permissions + manage OpCo settings, users, competencies |
-| TSS_SUPER_ADMIN | All permissions + manage multiple OpCos |
+| ADMIN | All HR permissions + manage OpCo settings, users, competencies |
+| ADMIN + groupAccess | All permissions + manage multiple OpCos (cross-OpCo access) |
 
 To assign a role:
 1. Go to **Admin** → **Users**
@@ -330,19 +330,19 @@ Calibration ensures fair and consistent ratings across managers.
    - ✅ Create and run calibration sessions
    - ❌ NOT see Admin (unless also OpCo Admin)
 
-### Test as OPCO_ADMIN
+### Test as ADMIN
 
-1. Login as OpCo Admin
+1. Login as Admin
 2. Verify you can:
    - ✅ Access Admin portal
    - ✅ Manage users within your OpCo
    - ✅ Configure TOV levels and competencies
    - ✅ Configure function titles
-   - ❌ NOT see OpCos management (Super Admin only)
+   - ❌ NOT see OpCos management (requires groupAccess)
 
-### Test as TSS_SUPER_ADMIN
+### Test as ADMIN with groupAccess (Super Admin)
 
-1. Login as Super Admin
+1. Login as Admin with groupAccess=true
 2. Verify you can:
    - ✅ Access all Admin sections
    - ✅ Manage multiple OpCos
@@ -393,7 +393,7 @@ Calculation: Weighted average of all goal scores
 - Check year filter matches completed reviews
 
 ### Issue: Cannot access Admin
-- Verify you have OPCO_ADMIN or TSS_SUPER_ADMIN role
+- Verify you have ADMIN role
 - Try logging out and back in
 
 ---

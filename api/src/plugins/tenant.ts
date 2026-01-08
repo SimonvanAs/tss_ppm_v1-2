@@ -6,7 +6,7 @@ import { UserRole } from './auth.js';
 export interface TenantContext {
   opcoId: string;
   isSuperAdmin: boolean;
-  hasGroupAccess: boolean; // Cross-OpCo visibility for TSS group users
+  hasGroupAccess: boolean; // Cross-OpCo visibility for Admins managing multiple OpCos
 }
 
 declare module 'fastify' {
@@ -23,7 +23,8 @@ const tenantPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance
       return;
     }
 
-    const isSuperAdmin = request.user.role === UserRole.TSS_SUPER_ADMIN;
+    // Admins with groupAccess can act as super admins (cross-OpCo access)
+    const isSuperAdmin = request.user.role === UserRole.ADMIN && request.user.groupAccess;
     const hasGroupAccess = request.user.groupAccess || false;
 
     // Super admins and users with groupAccess can access any tenant via query param

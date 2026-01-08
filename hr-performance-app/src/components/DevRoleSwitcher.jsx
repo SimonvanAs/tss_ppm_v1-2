@@ -8,8 +8,7 @@ const roleLabels = {
   [UserRole.EMPLOYEE]: 'Employee',
   [UserRole.MANAGER]: 'Manager',
   [UserRole.HR]: 'HR',
-  [UserRole.OPCO_ADMIN]: 'OpCo Admin',
-  [UserRole.TSS_SUPER_ADMIN]: 'Super Admin',
+  [UserRole.ADMIN]: 'Admin',
 };
 
 /**
@@ -19,8 +18,7 @@ const roleColors = {
   [UserRole.EMPLOYEE]: '#6c757d',
   [UserRole.MANAGER]: '#007bff',
   [UserRole.HR]: '#28a745',
-  [UserRole.OPCO_ADMIN]: '#fd7e14',
-  [UserRole.TSS_SUPER_ADMIN]: '#CC0E70',
+  [UserRole.ADMIN]: '#CC0E70',
 };
 
 /**

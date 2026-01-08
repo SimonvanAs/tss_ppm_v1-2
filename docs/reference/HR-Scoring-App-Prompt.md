@@ -28,12 +28,11 @@ Build a comprehensive web-based HR performance scoring application that replaces
   - Server: faster-whisper Python service (Docker)
 
 ### Multi-User Architecture
-- **User Roles**: 
+- **User Roles**:
   - **EMPLOYEE**: View/edit own reviews, self-assessment
   - **MANAGER**: Score team reviews, approve goal changes, view team dashboard
   - **HR**: View all reviews, organization statistics, calibration sessions
-  - **OPCO_ADMIN**: Manage OpCo settings, users, competencies
-  - **TSS_SUPER_ADMIN**: Cross-OpCo management, global settings
+  - **ADMIN**: Manage OpCo settings, users, competencies (with groupAccess=true for cross-OpCo access)
 - **Authentication**: Keycloak with OIDC/EntraID federation
 - **Session Management**: Database-backed reviews with full audit trail
 - **Multi-Operating Company (OpCo)**: Support for multiple operating companies with isolated data

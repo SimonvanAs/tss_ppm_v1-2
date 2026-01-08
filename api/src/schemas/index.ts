@@ -32,8 +32,7 @@ export const userRoleSchema = z.enum([
   'EMPLOYEE',
   'MANAGER',
   'HR',
-  'OPCO_ADMIN',
-  'TSS_SUPER_ADMIN',
+  'ADMIN',
 ]);
 
 export const createUserSchema = z.object({
@@ -264,7 +263,7 @@ export const updateCompetencyLevelSchema = z.object({
 });
 
 // ============================================
-// SUPER ADMIN SCHEMAS
+// OPCO MANAGEMENT SCHEMAS (Admin with groupAccess)
 // ============================================
 
 export const createOpCoSchema = z.object({

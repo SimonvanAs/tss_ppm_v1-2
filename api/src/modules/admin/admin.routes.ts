@@ -14,6 +14,20 @@ import {
 const IMPORT_TRANSACTION_TIMEOUT_MS = 30000;
 
 export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
+  // Helper preHandler for routes requiring Admin with groupAccess (cross-OpCo operations)
+  const requireGroupAccess = async (request: Parameters<typeof fastify.authenticate>[0], reply: Parameters<typeof fastify.authenticate>[1]) => {
+    await fastify.authorize(UserRole.ADMIN)(request, reply);
+    if (reply.sent) return;
+    if (!request.user.groupAccess) {
+      return reply.status(403).send({
+        error: {
+          message: 'Forbidden: This operation requires cross-OpCo access',
+          statusCode: 403,
+        },
+      });
+    }
+  };
+
   // ============================================
   // FUNCTION TITLES
   // ============================================
@@ -24,7 +38,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request) => {
     const functionTitles = await fastify.prisma.functionTitle.findMany({
       where: {
@@ -58,7 +72,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['name'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as { name: string; description?: string; tovLevelId?: string; sortOrder?: number };
 
@@ -84,7 +98,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{ name: string; description: string; tovLevelId: string | null; sortOrder: number; isActive: boolean }>;
@@ -120,7 +134,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -176,7 +190,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     try {
       const functionTitles = await fastify.prisma.functionTitle.findMany({
@@ -242,7 +256,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       security: [{ bearerAuth: [] }],
       consumes: ['multipart/form-data'],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     try {
       const data = await request.file();
@@ -499,7 +513,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const businessUnits = await fastify.prisma.businessUnit.findMany({
       where: {
@@ -540,7 +554,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['code', 'name'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as {
       code: string;
@@ -594,7 +608,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{
@@ -667,7 +681,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -727,7 +741,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       security: [{ bearerAuth: [] }],
     },
     // HR needs read access for creating reviews
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const tovLevels = await fastify.prisma.tovLevel.findMany({
       where: {
@@ -755,7 +769,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['code', 'name'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as { code: string; name: string; description?: object; sortOrder?: number };
 
@@ -778,7 +792,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{ name: string; description: object; sortOrder: number; isActive: boolean }>;
@@ -807,7 +821,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request) => {
     const query = request.query as { tovLevelId?: string };
 
@@ -844,7 +858,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['competencyId', 'tovLevelId', 'category', 'subcategory', 'title', 'indicators'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as {
       competencyId: string;
@@ -873,7 +887,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{
@@ -913,7 +927,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -950,7 +964,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const users = await fastify.prisma.user.findMany({
       where: withTenantFilter(request),
@@ -977,7 +991,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       body: {
         type: 'object',
         properties: {
-          role: { type: 'string', enum: ['EMPLOYEE', 'MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'] },
+          role: { type: 'string', enum: ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'] },
           managerId: { type: 'string' },
           functionTitleId: { type: 'string' },
           tovLevelId: { type: 'string' },
@@ -986,7 +1000,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{
@@ -1033,7 +1047,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Super Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async () => {
     const opcos = await fastify.prisma.opCo.findMany({
       orderBy: { name: 'asc' },
@@ -1056,7 +1070,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['name', 'displayName'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     const body = request.body as { name: string; displayName: string; domain?: string };
 
@@ -1077,7 +1091,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Super Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{ displayName: string; domain: string; isActive: boolean; settings: object }>;
@@ -1106,13 +1120,13 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const query = request.query as { opcoId?: string };
 
-    // TSS Super Admin can query any OpCo
+    // Admin with groupAccess can query any OpCo
     let targetOpcoId = request.tenant.opcoId;
-    if (query.opcoId && request.user.role === UserRole.TSS_SUPER_ADMIN) {
+    if (query.opcoId && request.user.groupAccess) {
       targetOpcoId = query.opcoId;
     }
 
@@ -1184,7 +1198,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as Partial<Pick<OpCoSettings, 'workflow' | 'notifications'>>;
 
@@ -1264,7 +1278,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['opcoId'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     const body = request.body as {
       opcoId: string;
@@ -1326,7 +1340,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       security: [{ bearerAuth: [] }],
       consumes: ['multipart/form-data'],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     try {
       const data = await request.file();
@@ -1418,7 +1432,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       security: [{ bearerAuth: [] }],
       consumes: ['multipart/form-data'],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     try {
       const data = await request.file();
@@ -1707,7 +1721,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       security: [{ bearerAuth: [] }],
       consumes: ['multipart/form-data'],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     try {
       const data = await request.file();
@@ -2426,7 +2440,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         type: 'object',
         properties: {
           year: { type: 'integer', description: 'Performance year to create reviews for' },
-          opcoId: { type: 'string', description: 'OpCo ID (required for TSS_SUPER_ADMIN)' },
+          opcoId: { type: 'string', description: 'OpCo ID (for Admins with groupAccess)' },
           filters: {
             type: 'object',
             properties: {
@@ -2440,7 +2454,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['year'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as {
       year: number;
@@ -2453,8 +2467,8 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       dryRun?: boolean;
     };
 
-    // Determine opcoId
-    const opcoId = request.user.role === UserRole.TSS_SUPER_ADMIN && body.opcoId
+    // Determine opcoId (Admin with groupAccess can specify any OpCo)
+    const opcoId = request.user.groupAccess && body.opcoId
       ? body.opcoId
       : request.tenant.opcoId;
 
@@ -2755,7 +2769,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request) => {
     const query = request.query as { businessUnitId?: string };
 
@@ -2800,7 +2814,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['businessUnitId', 'code', 'name', 'teamType'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const body = request.body as {
       businessUnitId: string;
@@ -2882,7 +2896,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = request.body as Partial<{
@@ -2966,7 +2980,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -3019,7 +3033,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { buId } = request.params as { buId: string };
     const body = request.body as { includeMA?: boolean };
@@ -3111,7 +3125,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { buId } = request.params as { buId: string };
 
@@ -3162,7 +3176,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
         required: ['userIds'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { buId } = request.params as { buId: string };
     const body = request.body as { userIds: string[] };
@@ -3235,7 +3249,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.ADMIN)],
   }, async (request, reply) => {
     const { buId, userId } = request.params as { buId: string; userId: string };
 
@@ -3280,7 +3294,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Super Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     const { opcoId } = request.params as { opcoId: string };
 
@@ -3322,13 +3336,13 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
           userIds: {
             type: 'array',
             items: { type: 'string' },
-            description: 'User IDs to assign (must have OPCO_ADMIN role)',
+            description: 'User IDs to assign (must have ADMIN role)',
           },
         },
         required: ['userIds'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     const { opcoId } = request.params as { opcoId: string };
     const body = request.body as { userIds: string[] };
@@ -3344,11 +3358,11 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       });
     }
 
-    // Verify all users exist and have OPCO_ADMIN role
+    // Verify all users exist and have ADMIN role
     const users = await fastify.prisma.user.findMany({
       where: {
         id: { in: body.userIds },
-        role: UserRole.OPCO_ADMIN,
+        role: UserRole.ADMIN,
       },
     });
 
@@ -3357,7 +3371,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       const notFound = body.userIds.filter(id => !foundIds.has(id));
       return reply.status(400).send({
         error: {
-          message: 'Some users not found or do not have OPCO_ADMIN role',
+          message: 'Some users not found or do not have ADMIN role',
           statusCode: 400,
           notFoundIds: notFound,
         },
@@ -3397,7 +3411,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Super Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [requireGroupAccess],
   }, async (request, reply) => {
     const { opcoId, userId } = request.params as { opcoId: string; userId: string };
 
@@ -3439,7 +3453,7 @@ export const adminRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) 
       tags: ['Admin'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async () => {
     return [
       { code: 'PS', name: 'Professional Services', description: 'Professional Services team' },

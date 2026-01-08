@@ -124,7 +124,7 @@ describe('AuthContext', () => {
       });
 
       expect(result.current.availableRoles).toEqual(
-        expect.arrayContaining(['EMPLOYEE', 'MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'])
+        expect.arrayContaining(['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'])
       );
     });
   });
@@ -139,8 +139,8 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      // Dev mode user is TSS_SUPER_ADMIN by default
-      expect(result.current.hasRole('TSS_SUPER_ADMIN')).toBe(true);
+      // Dev mode user is ADMIN by default
+      expect(result.current.hasRole('ADMIN')).toBe(true);
     });
 
     it('should return true when role is in user roles array', async () => {
@@ -152,7 +152,7 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      // TSS_SUPER_ADMIN has all roles in the roles array
+      // ADMIN has all roles in the roles array
       expect(result.current.hasRole('manager')).toBe(true);
     });
 
@@ -170,7 +170,7 @@ describe('AuthContext', () => {
         result.current.switchDevRole('EMPLOYEE');
       });
 
-      expect(result.current.hasRole('TSS_SUPER_ADMIN')).toBe(false);
+      expect(result.current.hasRole('ADMIN')).toBe(false);
     });
   });
 
@@ -184,7 +184,7 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      // TSS_SUPER_ADMIN is higher than EMPLOYEE
+      // ADMIN is higher than EMPLOYEE
       expect(result.current.hasMinRole('EMPLOYEE')).toBe(true);
       expect(result.current.hasMinRole('MANAGER')).toBe(true);
       expect(result.current.hasMinRole('HR')).toBe(true);
@@ -199,7 +199,7 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      expect(result.current.hasMinRole('TSS_SUPER_ADMIN')).toBe(true);
+      expect(result.current.hasMinRole('ADMIN')).toBe(true);
     });
 
     it('should return false when user has lower role than required', async () => {
@@ -231,7 +231,7 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      expect(result.current.hasRoles(['MANAGER', 'TSS_SUPER_ADMIN'])).toBe(true);
+      expect(result.current.hasRoles(['MANAGER', 'ADMIN'])).toBe(true);
     });
 
     it('should return false when user role is not in allowed roles', async () => {
@@ -298,8 +298,8 @@ describe('AuthContext', () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      // Initially TSS_SUPER_ADMIN
-      expect(result.current.user.role).toBe('TSS_SUPER_ADMIN');
+      // Initially ADMIN
+      expect(result.current.user.role).toBe('ADMIN');
 
       // Switch to EMPLOYEE
       act(() => {
@@ -378,8 +378,7 @@ describe('auth config helpers', () => {
       expect(UserRole.EMPLOYEE).toBe('EMPLOYEE');
       expect(UserRole.MANAGER).toBe('MANAGER');
       expect(UserRole.HR).toBe('HR');
-      expect(UserRole.OPCO_ADMIN).toBe('OPCO_ADMIN');
-      expect(UserRole.TSS_SUPER_ADMIN).toBe('TSS_SUPER_ADMIN');
+      expect(UserRole.ADMIN).toBe('ADMIN');
     });
   });
 
@@ -388,8 +387,7 @@ describe('auth config helpers', () => {
       expect(roleHierarchy[UserRole.EMPLOYEE]).toBe(1);
       expect(roleHierarchy[UserRole.MANAGER]).toBe(2);
       expect(roleHierarchy[UserRole.HR]).toBe(3);
-      expect(roleHierarchy[UserRole.OPCO_ADMIN]).toBe(4);
-      expect(roleHierarchy[UserRole.TSS_SUPER_ADMIN]).toBe(5);
+      expect(roleHierarchy[UserRole.ADMIN]).toBe(4);
     });
   });
 
@@ -399,7 +397,7 @@ describe('auth config helpers', () => {
     });
 
     it('should return true for higher roles', () => {
-      expect(hasMinimumRole('TSS_SUPER_ADMIN', 'EMPLOYEE')).toBe(true);
+      expect(hasMinimumRole('ADMIN', 'EMPLOYEE')).toBe(true);
       expect(hasMinimumRole('HR', 'MANAGER')).toBe(true);
     });
 

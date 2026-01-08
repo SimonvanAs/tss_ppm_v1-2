@@ -25,11 +25,10 @@ function mapKeycloakUser(keycloak, dbUser = null) {
   const clientRoles = token.resource_access?.[authConfig.keycloak.clientId]?.roles || [];
   const allRoles = [...new Set([...realmRoles, ...clientRoles])];
 
-  // Map Keycloak roles to app roles
+  // Map Keycloak roles to app roles (highest privilege wins)
   let role = UserRole.EMPLOYEE;
   const normalizedRoles = allRoles.map(r => r.toLowerCase());
-  if (normalizedRoles.includes('tss-super-admin')) role = UserRole.TSS_SUPER_ADMIN;
-  else if (normalizedRoles.includes('opco-admin')) role = UserRole.OPCO_ADMIN;
+  if (normalizedRoles.includes('admin')) role = UserRole.ADMIN;
   else if (normalizedRoles.includes('hr')) role = UserRole.HR;
   else if (normalizedRoles.includes('manager')) role = UserRole.MANAGER;
 
@@ -97,36 +96,24 @@ const mockUsers = {
     opco: { id: 'dev-opco-id', name: 'development', displayName: 'Development OpCo' },
     directReports: [],
   },
-  [UserRole.OPCO_ADMIN]: {
-    id: 'dev-opco-admin-id',
-    keycloakId: 'dev-keycloak-opco-admin',
-    email: 'opco-admin@example.com',
-    firstName: 'Oliver',
-    lastName: 'OpCo Admin',
-    displayName: 'Oliver OpCo Admin',
-    role: UserRole.OPCO_ADMIN,
-    roles: ['opco-admin', 'hr', 'manager', 'employee'],
+  [UserRole.ADMIN]: {
+    id: 'dev-admin-id',
+    keycloakId: 'dev-keycloak-admin',
+    email: 'admin@example.com',
+    firstName: 'Adam',
+    lastName: 'Admin',
+    displayName: 'Adam Admin',
+    role: UserRole.ADMIN,
+    roles: ['admin', 'hr', 'manager', 'employee'],
     opcoId: 'dev-opco-id',
     opco: { id: 'dev-opco-id', name: 'development', displayName: 'Development OpCo' },
-    directReports: [],
-  },
-  [UserRole.TSS_SUPER_ADMIN]: {
-    id: 'dev-super-admin-id',
-    keycloakId: 'dev-keycloak-super-admin',
-    email: 'super-admin@example.com',
-    firstName: 'Sarah',
-    lastName: 'Super Admin',
-    displayName: 'Sarah Super Admin',
-    role: UserRole.TSS_SUPER_ADMIN,
-    roles: ['tss-super-admin', 'opco-admin', 'hr', 'manager', 'employee'],
-    opcoId: 'dev-opco-id',
-    opco: { id: 'dev-opco-id', name: 'development', displayName: 'Development OpCo' },
+    groupAccess: true, // For testing cross-OpCo admin features
     directReports: [],
   },
 };
 
 // Default mock user (highest role for dev convenience)
-const mockUser = mockUsers[UserRole.TSS_SUPER_ADMIN];
+const mockUser = mockUsers[UserRole.ADMIN];
 
 export function AuthProvider({ children }) {
   const [state, setState] = useState(initialState);

@@ -121,7 +121,7 @@ function PrivacyPage() {
 // Admin index route handler - redirects HR to teams
 function AdminIndexRoute() {
   const { hasRole } = useAuth();
-  const isAdmin = hasRole('OPCO_ADMIN') || hasRole('TSS_SUPER_ADMIN');
+  const isAdmin = hasRole('ADMIN');
 
   // HR users go directly to teams, admins see dashboard
   if (!isAdmin) {
@@ -171,7 +171,7 @@ function AppRouter() {
       <Route
         path="/review/new"
         element={
-          <ProtectedRoute roles={['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -188,7 +188,7 @@ function AppRouter() {
       <Route
         path="/team"
         element={
-          <ProtectedRoute roles={['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -205,7 +205,7 @@ function AppRouter() {
       <Route
         path="/approvals"
         element={
-          <ProtectedRoute roles={['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -222,7 +222,7 @@ function AppRouter() {
       <Route
         path="/hr/dashboard"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -239,7 +239,7 @@ function AppRouter() {
       <Route
         path="/hr/reviews"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -275,7 +275,7 @@ function AppRouter() {
       <Route
         path="/history/:userId"
         element={
-          <ProtectedRoute roles={['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -293,7 +293,7 @@ function AppRouter() {
       <Route
         path="/analytics"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -311,7 +311,7 @@ function AppRouter() {
       <Route
         path="/calibration"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -328,7 +328,7 @@ function AppRouter() {
       <Route
         path="/calibration/:id"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -345,7 +345,7 @@ function AppRouter() {
       <Route
         path="/calibration/:id/report"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -363,7 +363,7 @@ function AppRouter() {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute roles={['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN']}>
+          <ProtectedRoute roles={['HR', 'ADMIN']}>
             <LanguageProvider>
               <WhisperProvider>
                 <FormProvider>
@@ -390,7 +390,7 @@ function AppRouter() {
         <Route
           path="opcos"
           element={
-            <ProtectedRoute roles={['TSS_SUPER_ADMIN']}>
+            <ProtectedRoute roles={['ADMIN']}>
               <OpCoManagement />
             </ProtectedRoute>
           }
@@ -398,7 +398,7 @@ function AppRouter() {
         <Route
           path="global"
           element={
-            <ProtectedRoute roles={['TSS_SUPER_ADMIN']}>
+            <ProtectedRoute roles={['ADMIN']}>
               <GlobalDashboard />
             </ProtectedRoute>
           }
@@ -406,7 +406,7 @@ function AppRouter() {
         <Route
           path="branding"
           element={
-            <ProtectedRoute roles={['TSS_SUPER_ADMIN']}>
+            <ProtectedRoute roles={['ADMIN']}>
               <BrandingSettings />
             </ProtectedRoute>
           }

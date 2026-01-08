@@ -81,8 +81,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
           };
           break;
         case UserRole.HR:
-        case UserRole.OPCO_ADMIN:
-        case UserRole.TSS_SUPER_ADMIN:
+        case UserRole.ADMIN:
           // HR and admins can see all within tenant
           break;
       }
@@ -222,7 +221,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
     const isEmployee = review.employee.keycloakId === userId;
     const isManager = review.manager.keycloakId === userId;
     const isHR = review.hrUser?.keycloakId === userId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     if (!isEmployee && !isManager && !isHR && !isAdmin) {
       return reply.status(403).send({
@@ -301,7 +300,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         required: ['employeeId', 'managerId', 'year', 'tovLevelId'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const parseResult = createReviewCycleSchema.safeParse(request.body);
     if (!parseResult.success) {
@@ -406,7 +405,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         required: ['id'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
 
@@ -479,7 +478,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         required: ['id', 'stage'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id, stage } = request.params as { id: string; stage: string };
     const stageType = stage.toUpperCase() as 'GOAL_SETTING' | 'MID_YEAR_REVIEW' | 'END_YEAR_REVIEW';
@@ -582,7 +581,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         },
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id, stage } = request.params as { id: string; stage: string };
     const body = request.body as {
@@ -776,7 +775,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
     const userId = request.user.keycloakId;
     const isEmployee = review.employee.keycloakId === userId;
     const isManager = review.manager.keycloakId === userId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     if (!isEmployee && !isManager && !isAdmin) {
       return reply.status(403).send({
@@ -931,7 +930,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         required: ['acknowledgment'],
       },
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const body = request.body as { acknowledgment: boolean; comment?: string };
@@ -966,7 +965,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
 
     // Verify user is the manager or has admin role
     const isManager = review.manager.keycloakId === request.user.keycloakId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     if (!isManager && !isAdmin) {
       return reply.status(403).send({
@@ -1108,7 +1107,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
     const canAddDirectly = ['DRAFT', 'GOAL_SETTING'].includes(review.status);
     const isEmployee = review.employee.keycloakId === request.user.keycloakId;
     const isManager = review.manager.keycloakId === request.user.keycloakId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     if (!canAddDirectly) {
       // After goal setting, only managers/admins can add goals directly
@@ -1214,7 +1213,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
     const review = existingGoal.reviewCycle;
     const isEmployee = review.employee.keycloakId === request.user.keycloakId;
     const isManager = review.manager.keycloakId === request.user.keycloakId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     // Check what can be edited
     const isLocked = existingGoal.isLocked;
@@ -1292,7 +1291,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
 
     const review = goal.reviewCycle;
     const isManager = review.manager.keycloakId === request.user.keycloakId;
-    const isAdmin = [UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN].includes(request.user.role);
+    const isAdmin = [UserRole.HR, UserRole.ADMIN].includes(request.user.role);
 
     // Only allow deletion during goal setting or by manager/admin
     if (goal.isLocked && !isManager && !isAdmin) {
@@ -1426,7 +1425,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       tags: ['Reviews', 'Competencies'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id, competencyScoreId } = request.params as { id: string; competencyScoreId: string };
 
@@ -1658,7 +1657,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       tags: ['Reviews', 'Change Requests'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id, requestId } = request.params as { id: string; requestId: string };
     const body = request.body as { approverNotes?: string };
@@ -1755,7 +1754,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       tags: ['Reviews', 'Change Requests'],
       security: [{ bearerAuth: [] }],
     },
-    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)],
+    preHandler: [fastify.authorize(UserRole.MANAGER, UserRole.HR, UserRole.ADMIN)],
   }, async (request, reply) => {
     const { id, requestId } = request.params as { id: string; requestId: string };
     const body = request.body as { approverNotes?: string };

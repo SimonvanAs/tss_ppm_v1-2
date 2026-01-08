@@ -47,17 +47,16 @@ export const UserRole = {
   EMPLOYEE: 'EMPLOYEE',
   MANAGER: 'MANAGER',
   HR: 'HR',
-  OPCO_ADMIN: 'OPCO_ADMIN',
-  TSS_SUPER_ADMIN: 'TSS_SUPER_ADMIN',
+  ADMIN: 'ADMIN',
 };
 
 // Role hierarchy for permission checks
+// Note: ADMIN with groupAccess has additional cross-OpCo powers but same hierarchy level
 export const roleHierarchy = {
   [UserRole.EMPLOYEE]: 1,
   [UserRole.MANAGER]: 2,
   [UserRole.HR]: 3,
-  [UserRole.OPCO_ADMIN]: 4,
-  [UserRole.TSS_SUPER_ADMIN]: 5,
+  [UserRole.ADMIN]: 4,
 };
 
 /**

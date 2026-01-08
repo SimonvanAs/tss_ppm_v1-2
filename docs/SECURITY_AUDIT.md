@@ -37,7 +37,7 @@ This document provides a security audit of TSS PPM v2.0 against the OWASP Top 10
 - ✅ Role-Based Access Control (RBAC) via Keycloak
 - ✅ Multi-tenant data isolation with `opcoId` filter
 - ✅ Authorization middleware on all protected routes
-- ✅ Role hierarchy enforcement (EMPLOYEE < MANAGER < HR < OPCO_ADMIN < TSS_SUPER_ADMIN)
+- ✅ Role hierarchy enforcement (EMPLOYEE < MANAGER < HR < ADMIN)
 - ✅ Protected routes with role guards in frontend
 
 **Code References:**
@@ -48,7 +48,7 @@ This document provides a security audit of TSS PPM v2.0 against the OWASP Top 10
 **Current Controls:**
 ```typescript
 // Authorization decorator usage
-preHandler: [fastify.authorize(UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN)]
+preHandler: [fastify.authorize(UserRole.ADMIN)]
 
 // Tenant filtering on all queries
 where: { ...withTenantFilter(request) }

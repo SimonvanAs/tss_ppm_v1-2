@@ -11,8 +11,7 @@ export const UserRole = {
   EMPLOYEE: 'EMPLOYEE' as UserRole,
   MANAGER: 'MANAGER' as UserRole,
   HR: 'HR' as UserRole,
-  OPCO_ADMIN: 'OPCO_ADMIN' as UserRole,
-  TSS_SUPER_ADMIN: 'TSS_SUPER_ADMIN' as UserRole,
+  ADMIN: 'ADMIN' as UserRole,
 };
 
 // JWT payload structure from Keycloak
@@ -55,7 +54,7 @@ export interface AuthUser {
   firstName?: string;
   lastName?: string;
   opcoId?: string;
-  groupAccess?: boolean; // Cross-OpCo visibility for TSS group users
+  groupAccess?: boolean; // Cross-OpCo visibility for Admins managing multiple OpCos
   roles: string[];
   role: UserRole;        // Primary role for authorization
 }
@@ -80,8 +79,7 @@ declare module 'fastify' {
 
 // Map Keycloak role names to application roles
 const ROLE_MAPPING: Record<string, UserRole> = {
-  'tss-super-admin': UserRole.TSS_SUPER_ADMIN,
-  'opco-admin': UserRole.OPCO_ADMIN,
+  'admin': UserRole.ADMIN,
   'hr': UserRole.HR,
   'manager': UserRole.MANAGER,
   'employee': UserRole.EMPLOYEE,
@@ -91,8 +89,7 @@ const mapKeycloakRoleToUserRole = (roles: string[]): UserRole => {
   // Map Keycloak roles to application roles (highest privilege wins)
   const normalizedRoles = roles.map(r => r.toLowerCase());
 
-  if (normalizedRoles.includes('tss-super-admin')) return UserRole.TSS_SUPER_ADMIN;
-  if (normalizedRoles.includes('opco-admin')) return UserRole.OPCO_ADMIN;
+  if (normalizedRoles.includes('admin')) return UserRole.ADMIN;
   if (normalizedRoles.includes('hr')) return UserRole.HR;
   if (normalizedRoles.includes('manager')) return UserRole.MANAGER;
   return UserRole.EMPLOYEE;
@@ -273,7 +270,8 @@ const authPluginCallback: FastifyPluginAsync = async (fastify: FastifyInstance) 
       };
 
       // Set tenant context immediately after authentication
-      const isSuperAdmin = userRole === UserRole.TSS_SUPER_ADMIN;
+      // Admins with groupAccess can view all OpCos (replaces old TSS_SUPER_ADMIN role)
+      const isSuperAdmin = userRole === UserRole.ADMIN && userGroupAccess;
       const hasGroupAccess = userGroupAccess; // Users with groupAccess can view all OpCos
       let tenantOpcoId = userOpcoId;
 
@@ -345,12 +343,12 @@ export const authPlugin = fp(authPluginCallback, {
 });
 
 // Role hierarchy for checking permissions
+// Note: ADMIN with groupAccess has additional cross-OpCo powers but same hierarchy level
 export const roleHierarchy: Record<string, number> = {
   EMPLOYEE: 1,
   MANAGER: 2,
   HR: 3,
-  OPCO_ADMIN: 4,
-  TSS_SUPER_ADMIN: 5,
+  ADMIN: 4,
 };
 
 export const hasMinimumRole = (userRole: UserRole, requiredRole: UserRole): boolean => {

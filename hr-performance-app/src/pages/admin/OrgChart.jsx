@@ -74,8 +74,7 @@ function OrgNode({ user, children, level, expanded, onToggle, onDrop, onDragStar
     EMPLOYEE: '#1565c0',
     MANAGER: '#ef6c00',
     HR: '#7b1fa2',
-    OPCO_ADMIN: '#2e7d32',
-    TSS_SUPER_ADMIN: '#CC0E70',
+    ADMIN: '#CC0E70',
   };
 
   return (
@@ -386,7 +385,7 @@ export function OrgChart() {
     return users.filter(u =>
       u.id !== userId &&
       !descendants.has(u.id) &&
-      ['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(u.role)
+      ['MANAGER', 'HR', 'ADMIN'].includes(u.role)
     );
   };
 

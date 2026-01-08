@@ -107,8 +107,8 @@ export function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const isSuperAdmin = hasRole('TSS_SUPER_ADMIN');
-  const isAdmin = hasRole('OPCO_ADMIN') || isSuperAdmin;
+  const isAdmin = hasRole('ADMIN');
+  const hasGroupAccess = user?.groupAccess;
   const isHROnly = hasRole('HR') && !isAdmin;
 
   // Get current page name from path
@@ -293,7 +293,7 @@ export function AdminLayout() {
           )}
 
           {/* Super Admin Section */}
-          {isSuperAdmin && (
+          {(isAdmin && hasGroupAccess) && (
             <div className="admin-nav-section">
               <div className="admin-nav-section-title">{t('admin.sections.superAdmin')}</div>
 

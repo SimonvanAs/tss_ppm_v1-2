@@ -202,7 +202,7 @@ async function main() {
       firstName: 'Adam',
       lastName: 'Admin',
       displayName: 'Adam Admin',
-      role: 'OPCO_ADMIN' as const,
+      role: 'ADMIN' as const,
     },
     {
       keycloakId: 'superadmin-test-id',
@@ -210,7 +210,8 @@ async function main() {
       firstName: 'Sarah',
       lastName: 'SuperAdmin',
       displayName: 'Sarah SuperAdmin',
-      role: 'TSS_SUPER_ADMIN' as const,
+      role: 'ADMIN' as const,
+      groupAccess: true, // Cross-OpCo access (formerly TSS_SUPER_ADMIN)
     },
     {
       keycloakId: 'dev1-test-id',

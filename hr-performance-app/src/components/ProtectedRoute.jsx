@@ -96,7 +96,7 @@ export function RoleGuard({ children, allowedRoles = [], fallback = null }) {
 export function ManagerGuard({ children, fallback = null }) {
   return (
     <RoleGuard
-      allowedRoles={[UserRole.MANAGER, UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN]}
+      allowedRoles={[UserRole.MANAGER, UserRole.HR, UserRole.ADMIN]}
       fallback={fallback}
     >
       {children}
@@ -107,7 +107,7 @@ export function ManagerGuard({ children, fallback = null }) {
 export function HRGuard({ children, fallback = null }) {
   return (
     <RoleGuard
-      allowedRoles={[UserRole.HR, UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN]}
+      allowedRoles={[UserRole.HR, UserRole.ADMIN]}
       fallback={fallback}
     >
       {children}
@@ -118,7 +118,7 @@ export function HRGuard({ children, fallback = null }) {
 export function AdminGuard({ children, fallback = null }) {
   return (
     <RoleGuard
-      allowedRoles={[UserRole.OPCO_ADMIN, UserRole.TSS_SUPER_ADMIN]}
+      allowedRoles={[UserRole.ADMIN]}
       fallback={fallback}
     >
       {children}
@@ -126,15 +126,22 @@ export function AdminGuard({ children, fallback = null }) {
   );
 }
 
-export function SuperAdminGuard({ children, fallback = null }) {
-  return (
-    <RoleGuard
-      allowedRoles={[UserRole.TSS_SUPER_ADMIN]}
-      fallback={fallback}
-    >
-      {children}
-    </RoleGuard>
-  );
+/**
+ * Guard for cross-OpCo admin operations (Admin with groupAccess)
+ */
+export function GroupAccessGuard({ children, fallback = null }) {
+  const { isAuthenticated, user } = useAuth();
+
+  if (!isAuthenticated || !user) {
+    return fallback;
+  }
+
+  // Requires ADMIN role AND groupAccess flag
+  if (user.role !== UserRole.ADMIN || !user.groupAccess) {
+    return fallback;
+  }
+
+  return children;
 }
 
 export default ProtectedRoute;

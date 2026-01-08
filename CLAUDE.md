@@ -12,7 +12,7 @@ This is an **HR Performance Scoring Web Application** (v2.0.0) for Total Specifi
 - Database-backed reviews with full audit trail
 - My Reviews page for managing personal reviews
 - **Keycloak authentication** with role-based access control (Phase 4)
-- **Role-based UI** with navigation for Employee, Manager, HR, and Admin roles (Phase 5)
+- **Role-based UI** with navigation for 4 roles: Employee, Manager, HR, Admin (Phase 5)
 
 ## Development Commands
 
@@ -247,8 +247,9 @@ See `.env.example` for full list.
 | `EMPLOYEE` | View/edit own reviews, self-assessment |
 | `MANAGER` | Score team reviews, approve goal changes |
 | `HR` | View all reviews, organization statistics |
-| `OPCO_ADMIN` | Manage OpCo settings, users, competencies |
-| `TSS_SUPER_ADMIN` | Cross-OpCo management, global settings |
+| `ADMIN` | Manage OpCo settings, users, competencies |
+
+**Note:** ADMIN users with `groupAccess=true` can manage multiple OpCos (cross-OpCo access).
 
 ## Implementation Phases
 

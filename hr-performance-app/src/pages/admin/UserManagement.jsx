@@ -2,15 +2,14 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { adminApi } from '../../services/api';
 
-const ROLES = ['EMPLOYEE', 'MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'];
+const ROLES = ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN'];
 
 function RoleBadge({ role }) {
   const roleClass = {
     EMPLOYEE: 'role-badge-employee',
     MANAGER: 'role-badge-manager',
     HR: 'role-badge-hr',
-    OPCO_ADMIN: 'role-badge-opco-admin',
-    TSS_SUPER_ADMIN: 'role-badge-super-admin',
+    ADMIN: 'role-badge-admin',
   }[role] || 'role-badge-employee';
 
   return <span className={`role-badge ${roleClass}`}>{role}</span>;
@@ -227,7 +226,7 @@ export function UserManagement() {
 
       // Filter managers from users
       const managerUsers = usersData.filter(u =>
-        ['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(u.role)
+        ['MANAGER', 'HR', 'ADMIN'].includes(u.role)
       );
       setManagers(managerUsers);
     } catch (err) {

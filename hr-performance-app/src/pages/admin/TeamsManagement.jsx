@@ -169,7 +169,7 @@ function TeamModal({ team, businessUnits, users, teamTypes, onSave, onClose, t }
                 onChange={e => setFormData({ ...formData, managerId: e.target.value })}
               >
                 <option value="">{t('admin.teams.selectManager')}</option>
-                {users.filter(u => u.role === 'MANAGER' || u.role === 'HR' || u.role === 'OPCO_ADMIN').map(user => (
+                {users.filter(u => u.role === 'MANAGER' || u.role === 'HR' || u.role === 'ADMIN').map(user => (
                   <option key={user.id} value={user.id}>
                     {user.firstName} {user.lastName} ({user.email})
                   </option>
@@ -351,7 +351,7 @@ function ConfirmDialog({ title, message, onConfirm, onCancel, t }) {
 export function TeamsManagement() {
   const { t } = useLanguage();
   const { hasRole } = useAuth();
-  const isAdmin = hasRole('OPCO_ADMIN') || hasRole('TSS_SUPER_ADMIN');
+  const isAdmin = hasRole('ADMIN');
 
   const [teams, setTeams] = useState([]);
   const [businessUnits, setBusinessUnits] = useState([]);

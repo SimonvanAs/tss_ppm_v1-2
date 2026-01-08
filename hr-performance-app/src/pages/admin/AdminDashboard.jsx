@@ -33,7 +33,7 @@ export function AdminDashboard() {
         managers: usersByRole.MANAGER || 0,
         employees: usersByRole.EMPLOYEE || 0,
         hrUsers: usersByRole.HR || 0,
-        admins: (usersByRole.OPCO_ADMIN || 0) + (usersByRole.TSS_SUPER_ADMIN || 0),
+        admins: usersByRole.ADMIN || 0,
       });
     } catch (err) {
       console.error('Failed to load stats:', err);

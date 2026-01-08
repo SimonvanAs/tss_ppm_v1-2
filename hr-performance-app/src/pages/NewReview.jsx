@@ -180,7 +180,7 @@ export function NewReview() {
             >
               <option value="">{t('pages.newReview.selectManager') || 'Select manager...'}</option>
               {employees
-                .filter(emp => ['MANAGER', 'HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(emp.role))
+                .filter(emp => ['MANAGER', 'HR', 'ADMIN'].includes(emp.role))
                 .map(emp => (
                   <option key={emp.id} value={emp.id}>
                     {emp.firstName} {emp.lastName} ({emp.email})

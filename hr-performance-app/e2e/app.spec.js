@@ -118,7 +118,7 @@ test.describe('Navigation', () => {
   });
 
   test('should navigate to Team page as manager', async ({ page }) => {
-    // Dev mode gives TSS_SUPER_ADMIN role which includes manager access
+    // Dev mode gives ADMIN role which includes manager access
     await page.goto('/team');
 
     // Should show Team page
@@ -126,7 +126,7 @@ test.describe('Navigation', () => {
   });
 
   test('should navigate to HR Dashboard', async ({ page }) => {
-    // Dev mode gives TSS_SUPER_ADMIN role which includes HR access
+    // Dev mode gives ADMIN role which includes HR access
     await page.goto('/hr/dashboard');
 
     await expect(page.locator('.page-title')).toContainText(/Dashboard/);
@@ -260,8 +260,8 @@ test.describe('Admin Portal', () => {
     await expect(page).toHaveURL(/\/admin\/settings/);
   });
 
-  test('should show Super Admin section for TSS_SUPER_ADMIN', async ({ page }) => {
-    // In dev mode, user has TSS_SUPER_ADMIN role
+  test('should show Super Admin section for ADMIN with groupAccess', async ({ page }) => {
+    // In dev mode, user has ADMIN role with groupAccess=true
     // Super Admin section should show OpCos, Global, and Branding links
     const opcoLink = page.locator('a[href="/admin/opcos"]');
     await expect(opcoLink).toBeVisible();

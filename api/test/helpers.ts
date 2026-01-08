@@ -43,8 +43,7 @@ export function createRoleToken(role: UserRole, additionalPayload = {}): string 
     [UserRole.EMPLOYEE]: 'employee',
     [UserRole.MANAGER]: 'manager',
     [UserRole.HR]: 'hr',
-    [UserRole.OPCO_ADMIN]: 'opco-admin',
-    [UserRole.TSS_SUPER_ADMIN]: 'tss-super-admin',
+    [UserRole.ADMIN]: 'admin',
   };
 
   return createTestToken({

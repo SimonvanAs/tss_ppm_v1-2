@@ -272,7 +272,7 @@ export function ReviewProvider({ children, reviewId }) {
 
     // HR and admin can always edit in goal setting
     if (review.status === 'GOAL_SETTING' &&
-        ['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(user.role)) {
+        ['HR', 'ADMIN'].includes(user.role)) {
       return true;
     }
 
@@ -289,7 +289,7 @@ export function ReviewProvider({ children, reviewId }) {
     if (review.managerId === user.id) return true;
 
     // HR and admin can score
-    if (['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(user.role)) return true;
+    if (['HR', 'ADMIN'].includes(user.role)) return true;
 
     return false;
   }, [review, user]);
@@ -301,7 +301,7 @@ export function ReviewProvider({ children, reviewId }) {
     if (review.managerId === user.id) return true;
 
     // HR and admin can complete stages
-    if (['HR', 'OPCO_ADMIN', 'TSS_SUPER_ADMIN'].includes(user.role)) return true;
+    if (['HR', 'ADMIN'].includes(user.role)) return true;
 
     return false;
   }, [review, user]);

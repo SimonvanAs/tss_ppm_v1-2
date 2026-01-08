@@ -34,7 +34,7 @@ export function AnalyticsDashboard() {
   const [selectedCell, setSelectedCell] = useState(null);
 
   // Check if user is HR+ (can see all levels)
-  const isHROrAdmin = hasRole('HR') || hasRole('OPCO_ADMIN') || hasRole('TSS_SUPER_ADMIN');
+  const isHROrAdmin = hasRole('HR') || hasRole('ADMIN');
 
   // Available years (current year and 4 previous)
   const availableYears = useMemo(() => {

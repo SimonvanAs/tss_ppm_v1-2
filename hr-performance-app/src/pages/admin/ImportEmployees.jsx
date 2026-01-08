@@ -186,7 +186,7 @@ export function ImportEmployees() {
           <ul className="import-column-list">
             <li><strong>Email</strong> (required) - Employee email address</li>
             <li><strong>Name</strong> or <strong>First Name / Last Name</strong> - Employee name</li>
-            <li><strong>Role</strong> (optional) - EMPLOYEE, MANAGER, HR, OPCO_ADMIN</li>
+            <li><strong>Role</strong> (optional) - EMPLOYEE, MANAGER, HR, ADMIN</li>
             <li><strong>Manager Email</strong> (optional) - Email of the manager</li>
             <li><strong>Function Title</strong> (optional) - Must match existing function titles</li>
             <li><strong>TOV Level</strong> (optional) - A, B, C, or D</li>

@@ -42,7 +42,7 @@ export function HistoryDashboard() {
   // Check access permissions
   const canViewHistory = useMemo(() => {
     if (isOwnHistory) return true;
-    if (hasRole('HR') || hasRole('OPCO_ADMIN') || hasRole('TSS_SUPER_ADMIN')) return true;
+    if (hasRole('HR') || hasRole('ADMIN')) return true;
     if (hasRole('MANAGER')) {
       // TODO: Check if target user is direct report
       return true;
