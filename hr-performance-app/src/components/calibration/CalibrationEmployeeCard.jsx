@@ -2,17 +2,17 @@ import { useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import './Calibration.css';
 
-// Grid colors
+// Grid colors (matching utils/scoring.js)
 const GRID_COLORS = {
-  '1-1': '#DC3545',
-  '1-2': '#FFA500',
-  '2-1': '#FFA500',
-  '1-3': '#28A745',
-  '2-2': '#28A745',
-  '3-1': '#28A745',
-  '2-3': '#1B5E20',
-  '3-2': '#1B5E20',
-  '3-3': '#1B5E20',
+  '1-1': '#DC3545', // Red
+  '1-2': '#FFA500', // Orange
+  '1-3': '#FFA500', // Orange
+  '2-1': '#FFA500', // Orange
+  '2-2': '#28A745', // Green
+  '2-3': '#28A745', // Green
+  '3-1': '#FFA500', // Orange
+  '3-2': '#28A745', // Green
+  '3-3': '#1B5E20', // Dark Green
 };
 
 function roundToGridPosition(score) {

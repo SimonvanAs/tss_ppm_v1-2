@@ -15,16 +15,16 @@ const GRID_POSITIONS = [
   { what: 1, how: 3, label: 'C3', key: '1-3' },
 ];
 
-// Grid cell colors matching the performance app
+// Grid cell colors matching the performance app (from utils/scoring.js)
 const GRID_COLORS = {
   '1-1': '#DC3545', // Red - Concern
   '1-2': '#FFA500', // Orange
+  '1-3': '#FFA500', // Orange
   '2-1': '#FFA500', // Orange
-  '1-3': '#28A745', // Green
   '2-2': '#28A745', // Green
-  '3-1': '#28A745', // Green
-  '2-3': '#1B5E20', // Dark Green
-  '3-2': '#1B5E20', // Dark Green
+  '2-3': '#28A745', // Green
+  '3-1': '#FFA500', // Orange
+  '3-2': '#28A745', // Green
   '3-3': '#1B5E20', // Dark Green - Top Talent
 };
 
