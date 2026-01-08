@@ -615,6 +615,22 @@
     "useServerInstead": "Use server instead",
     "switchToServer": "Switch to server-based dictation"
   },
+  "ai": {
+    "enhance": "Enhance with AI",
+    "enterTextFirst": "Enter some text first",
+    "enhanceWith": "Enhance with AI",
+    "suggestion": "AI Suggestion",
+    "apply": "Apply",
+    "dismiss": "Dismiss",
+    "options": {
+      "improve": "Improve",
+      "improveDesc": "Make feedback more specific and actionable",
+      "constructive": "Make Constructive",
+      "constructiveDesc": "Adjust tone to be more supportive and growth-focused",
+      "positive": "Highlight Strengths",
+      "positiveDesc": "Emphasize achievements while maintaining development areas"
+    }
+  },
   "storageWarning": {
     "title": "Browser Storage Only",
     "message": "Your data is stored locally in this browser only. Use your Session Code to resume on this device. Data cannot be transferred to other browsers or devices. Clearing your browser cache will delete all saved forms.",

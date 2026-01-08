@@ -1,6 +1,7 @@
 import { useLanguage } from '../contexts/LanguageContext';
 import { useForm } from '../contexts/FormContext';
 import { VoiceInputButton } from './VoiceInputButton';
+import { FeedbackAssistant } from './FeedbackAssistant';
 import { competencies, levelDescriptions } from '../utils/competencies';
 import { calculateCompetencyScoreFromBehaviors } from '../utils/scoring';
 import './HowAxis.css';
@@ -23,6 +24,10 @@ export function HowAxis({ detailedModeEnabled = true }) {
   const handleVoiceInput = (competencyId) => (transcript) => {
     const currentNote = formData.competencyNotes?.[competencyId] || '';
     updateCompetencyNote(competencyId, currentNote ? `${currentNote} ${transcript}` : transcript);
+  };
+
+  const handleAIApply = (competencyId) => (enhancedText) => {
+    updateCompetencyNote(competencyId, enhancedText);
   };
 
   if (!selectedLevel) {
@@ -183,7 +188,17 @@ export function HowAxis({ detailedModeEnabled = true }) {
                   onChange={(e) => updateCompetencyNote(comp.id, e.target.value)}
                   rows={2}
                 />
-                <VoiceInputButton onTranscript={handleVoiceInput(comp.id)} />
+                <div className="textarea-actions">
+                  <VoiceInputButton onTranscript={handleVoiceInput(comp.id)} />
+                  <FeedbackAssistant
+                    text={formData.competencyNotes?.[comp.id] || ''}
+                    onApply={handleAIApply(comp.id)}
+                    context={{
+                      competency: comp.title[language] || comp.title.en,
+                      score: formData.competencyScores?.[comp.id],
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -319,6 +319,7 @@ class ApiClient {
     if (endpoint.includes('/opcos')) return { opcos: [{ id: 'opco-1', name: 'demo-opco', displayName: 'Demo OpCo', domain: 'example.com', isActive: true }] };
     if (endpoint.includes('/9grid')) return MOCK_DATA.analytics9Grid;
     if (endpoint.includes('/analytics')) return MOCK_DATA.analytics9Grid;
+    if (endpoint.includes('/ai/status')) return { enabled: true, model: 'mock-model' };
     return {};
   }
 
@@ -336,6 +337,19 @@ class ApiClient {
     } catch (err) {
       if (this.useMockData && err.message === 'Failed to fetch') {
         console.warn(`[DevMode] API unavailable for POST ${endpoint}, returning mock success`);
+        // Special handling for AI endpoints
+        if (endpoint.includes('/ai/enhance-feedback')) {
+          return {
+            result: `[Enhanced] ${body.text || 'Your feedback has been enhanced to be more constructive and actionable.'}`,
+            usage: { inputTokens: 100, outputTokens: 50, estimatedCost: 0.001 },
+          };
+        }
+        if (endpoint.includes('/ai/improve-goal')) {
+          return {
+            result: `[Improved] ${body.text || 'Your goal has been improved to follow SMART criteria.'}`,
+            usage: { inputTokens: 100, outputTokens: 50, estimatedCost: 0.001 },
+          };
+        }
         return { success: true, id: `mock-${Date.now()}`, ...body };
       }
       throw err;
@@ -648,12 +662,6 @@ export const analyticsApi = {
   getBusinessUnitsSummary: (params = {}) => apiClient.get('/analytics/business-units', params),
 };
 
-// AI
-export const aiApi = {
-  improveGoal: (goalText, context = {}) =>
-    apiClient.post('/ai/improve-goal', { text: goalText, context }),
-};
-
 // Calibration
 export const calibrationApi = {
   // Sessions
@@ -678,6 +686,18 @@ export const calibrationApi = {
   // Participants
   addParticipant: (sessionId, data) => apiClient.post(`/calibration/sessions/${sessionId}/participants`, data),
   removeParticipant: (sessionId, userId) => apiClient.delete(`/calibration/sessions/${sessionId}/participants/${userId}`),
+};
+
+// AI
+export const aiApi = {
+  // Check if AI features are available
+  getStatus: () => apiClient.get('/ai/status'),
+
+  // Enhance feedback to be more constructive
+  enhanceFeedback: (text, context = {}) => apiClient.post('/ai/enhance-feedback', { text, context }),
+
+  // Improve goal to be SMART
+  improveGoal: (text, context = {}) => apiClient.post('/ai/improve-goal', { text, context }),
 };
 
 export default apiClient;

@@ -615,6 +615,22 @@
     "useServerInstead": "Usar servidor",
     "switchToServer": "Cambiar a dictado del servidor"
   },
+  "ai": {
+    "enhance": "Mejorar con IA",
+    "enterTextFirst": "Primero ingrese algo de texto",
+    "enhanceWith": "Mejorar con IA",
+    "suggestion": "Sugerencia de IA",
+    "apply": "Aplicar",
+    "dismiss": "Descartar",
+    "options": {
+      "improve": "Mejorar",
+      "improveDesc": "Hacer la retroalimentación más específica y accionable",
+      "constructive": "Hacer Constructivo",
+      "constructiveDesc": "Ajustar el tono para ser más solidario y enfocado en el crecimiento",
+      "positive": "Resaltar Fortalezas",
+      "positiveDesc": "Enfatizar logros manteniendo áreas de desarrollo"
+    }
+  },
   "storageWarning": {
     "title": "Solo almacenamiento del navegador",
     "message": "Sus datos se almacenan localmente solo en este navegador. Use su código de sesión para continuar en este dispositivo. Los datos no se pueden transferir a otros navegadores o dispositivos. Borrar la caché del navegador eliminará todos los formularios guardados.",

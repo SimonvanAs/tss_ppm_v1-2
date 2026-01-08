@@ -615,6 +615,22 @@
     "useServerInstead": "Gebruik server",
     "switchToServer": "Schakel over naar server-dictatie"
   },
+  "ai": {
+    "enhance": "Verbeteren met AI",
+    "enterTextFirst": "Voer eerst wat tekst in",
+    "enhanceWith": "Verbeteren met AI",
+    "suggestion": "AI Suggestie",
+    "apply": "Toepassen",
+    "dismiss": "Sluiten",
+    "options": {
+      "improve": "Verbeteren",
+      "improveDesc": "Maak feedback specifieker en actiegericht",
+      "constructive": "Constructief maken",
+      "constructiveDesc": "Pas de toon aan om meer ondersteunend en groei-gericht te zijn",
+      "positive": "Benadruk sterke punten",
+      "positiveDesc": "Benadruk prestaties met behoud van ontwikkelpunten"
+    }
+  },
   "storageWarning": {
     "title": "Alleen browseropslag",
     "message": "Uw gegevens worden alleen lokaal in deze browser opgeslagen. Gebruik uw sessiecode om op dit apparaat verder te gaan. Gegevens kunnen niet worden overgedragen naar andere browsers of apparaten. Het wissen van uw browsercache verwijdert alle opgeslagen formulieren.",

@@ -366,6 +366,13 @@
   align-items: flex-start;
 }
 
+.how-axis .textarea-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
 .competency-note-input {
   flex: 1;
   padding: 8px 12px;
