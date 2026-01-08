@@ -588,6 +588,18 @@
     "2": "Meets expectations",
     "3": "Exceeds expectations"
   },
+  "ai": {
+    "goalAssistant": "AI Goal Assistant",
+    "improve": "AI",
+    "improveGoal": "Improve with AI",
+    "enterGoalFirst": "Enter a goal first",
+    "analyzing": "Analyzing goal...",
+    "suggestion": "AI Suggestion",
+    "smartScore": "SMART criteria score",
+    "suggestedKPIs": "Suggested KPIs",
+    "apply": "Apply",
+    "dismiss": "Dismiss"
+  },
   "voice": {
     "start": "Start voice input",
     "stop": "Stop voice input",

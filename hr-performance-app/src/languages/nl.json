@@ -588,6 +588,18 @@
     "2": "Voldoet aan verwachting",
     "3": "Overtreft verwachting"
   },
+  "ai": {
+    "goalAssistant": "AI Doel Assistent",
+    "improve": "AI",
+    "improveGoal": "Verbeter met AI",
+    "enterGoalFirst": "Voer eerst een doel in",
+    "analyzing": "Doel analyseren...",
+    "suggestion": "AI Suggestie",
+    "smartScore": "SMART criteria score",
+    "suggestedKPIs": "Voorgestelde KPIs",
+    "apply": "Toepassen",
+    "dismiss": "Negeren"
+  },
   "voice": {
     "start": "Start spraakinvoer",
     "stop": "Stop spraakinvoer",

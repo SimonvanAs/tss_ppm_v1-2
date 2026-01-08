@@ -588,6 +588,18 @@
     "2": "Cumple las expectativas",
     "3": "Supera las expectativas"
   },
+  "ai": {
+    "goalAssistant": "Asistente IA de Objetivos",
+    "improve": "IA",
+    "improveGoal": "Mejorar con IA",
+    "enterGoalFirst": "Ingrese un objetivo primero",
+    "analyzing": "Analizando objetivo...",
+    "suggestion": "Sugerencia IA",
+    "smartScore": "Puntuacion criterios SMART",
+    "suggestedKPIs": "KPIs sugeridos",
+    "apply": "Aplicar",
+    "dismiss": "Descartar"
+  },
   "voice": {
     "start": "Iniciar entrada de voz",
     "stop": "Detener entrada de voz",

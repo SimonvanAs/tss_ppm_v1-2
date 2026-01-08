@@ -648,6 +648,12 @@ export const analyticsApi = {
   getBusinessUnitsSummary: (params = {}) => apiClient.get('/analytics/business-units', params),
 };
 
+// AI
+export const aiApi = {
+  improveGoal: (goalText, context = {}) =>
+    apiClient.post('/ai/improve-goal', { text: goalText, context }),
+};
+
 // Calibration
 export const calibrationApi = {
   // Sessions

@@ -1,6 +1,7 @@
 import { useLanguage } from '../contexts/LanguageContext';
 import { useForm } from '../contexts/FormContext';
 import { VoiceInputButton } from './VoiceInputButton';
+import { GoalAssistant } from './GoalAssistant';
 import { calculateTotalWeight, validateWeights, calculateKarWeight, calculateStandardWeight, GOAL_TYPES, SCF_VALUES } from '../utils/scoring';
 import './WhatAxis.css';
 
@@ -133,6 +134,11 @@ export function WhatAxis({ karEnabled = true, scfEnabled = true }) {
                     rows={3}
                   />
                   <VoiceInputButton onTranscript={handleVoiceInput(goal.id, 'description')} />
+                  <GoalAssistant
+                    goalText={goal.description}
+                    onApply={(improvedText) => updateGoal(goal.id, { description: improvedText })}
+                    context={{ title: goal.title, goalType: goal.goalType }}
+                  />
                 </div>
               </div>
 

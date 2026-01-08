@@ -1,0 +1,236 @@
+/* Goal Assistant Button */
+.goal-assistant-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.goal-assistant-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.goal-assistant-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.goal-assistant-button .ai-icon {
+  flex-shrink: 0;
+}
+
+.goal-assistant-button .ai-label {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .goal-assistant-button .ai-label {
+    display: inline;
+  }
+}
+
+/* Goal Assistant Panel */
+.goal-assistant-panel {
+  background: #f8f7ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+/* Loading State */
+.goal-assistant-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6366f1;
+  font-size: 0.875rem;
+}
+
+.goal-assistant-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e0e7ff;
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: goal-assistant-spin 0.8s linear infinite;
+}
+
+@keyframes goal-assistant-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error State */
+.goal-assistant-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+.goal-assistant-error .error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #dc2626;
+  color: white;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.goal-assistant-error .error-text {
+  flex: 1;
+}
+
+.goal-assistant-dismiss {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.goal-assistant-dismiss:hover {
+  color: #6b7280;
+}
+
+/* Suggestion Panel */
+.goal-assistant-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.suggestion-badge {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.smart-score {
+  font-size: 0.75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.suggestion-content {
+  color: #374151;
+}
+
+.improved-text {
+  margin: 0;
+  padding: 10px;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.improvements-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.improvements-list li {
+  margin-bottom: 4px;
+}
+
+.suggested-kpis {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f0fdf4;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.suggested-kpis strong {
+  color: #15803d;
+}
+
+.suggested-kpis ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.suggested-kpis li {
+  margin-bottom: 4px;
+  color: #374151;
+}
+
+/* Action Buttons */
+.suggestion-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.apply-suggestion {
+  padding: 8px 16px;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.apply-suggestion:hover {
+  background: #4f46e5;
+}
+
+.dismiss-suggestion {
+  padding: 8px 16px;
+  background: white;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dismiss-suggestion:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
