@@ -256,8 +256,11 @@ class ApiClient {
 
   /**
    * Make a GET request
+   * @param {string} endpoint - API endpoint
+   * @param {Object} params - Query parameters
+   * @param {Object} options - Additional options (e.g., { signal: AbortController.signal })
    */
-  async get(endpoint, params = {}) {
+  async get(endpoint, params = {}, options = {}) {
     const url = new URL(`${this.baseUrl}${endpoint}`, window.location.origin);
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
@@ -269,6 +272,7 @@ class ApiClient {
       const response = await fetch(url.toString(), {
         method: 'GET',
         headers: this.getHeaders(),
+        signal: options.signal,
       });
       return this.handleResponse(response);
     } catch (err) {
@@ -665,8 +669,8 @@ export const analyticsApi = {
 // Calibration
 export const calibrationApi = {
   // Sessions
-  getSessions: (params = {}) => apiClient.get('/calibration/sessions', params),
-  getSession: (id) => apiClient.get(`/calibration/sessions/${id}`),
+  getSessions: (params = {}, options = {}) => apiClient.get('/calibration/sessions', params, options),
+  getSession: (id, options = {}) => apiClient.get(`/calibration/sessions/${id}`, {}, options),
   createSession: (data) => apiClient.post('/calibration/sessions', data),
   updateSession: (id, data) => apiClient.patch(`/calibration/sessions/${id}`, data),
   deleteSession: (id) => apiClient.delete(`/calibration/sessions/${id}`),
@@ -674,14 +678,14 @@ export const calibrationApi = {
   completeSession: (id, data = {}) => apiClient.post(`/calibration/sessions/${id}/complete`, data),
 
   // Items
-  getItems: (sessionId, params = {}) => apiClient.get(`/calibration/sessions/${sessionId}/items`, params),
+  getItems: (sessionId, params = {}, options = {}) => apiClient.get(`/calibration/sessions/${sessionId}/items`, params, options),
   adjustItem: (sessionId, itemId, data) => apiClient.patch(`/calibration/sessions/${sessionId}/items/${itemId}`, data),
   flagItem: (sessionId, itemId, data) => apiClient.post(`/calibration/sessions/${sessionId}/items/${itemId}/flag`, data),
 
   // Analytics
-  getDistribution: (sessionId) => apiClient.get(`/calibration/sessions/${sessionId}/distribution`),
-  getComparison: (sessionId) => apiClient.get(`/calibration/sessions/${sessionId}/comparison`),
-  getAnomalies: (sessionId) => apiClient.get(`/calibration/sessions/${sessionId}/anomalies`),
+  getDistribution: (sessionId, options = {}) => apiClient.get(`/calibration/sessions/${sessionId}/distribution`, {}, options),
+  getComparison: (sessionId, options = {}) => apiClient.get(`/calibration/sessions/${sessionId}/comparison`, {}, options),
+  getAnomalies: (sessionId, options = {}) => apiClient.get(`/calibration/sessions/${sessionId}/anomalies`, {}, options),
 
   // Participants
   addParticipant: (sessionId, data) => apiClient.post(`/calibration/sessions/${sessionId}/participants`, data),

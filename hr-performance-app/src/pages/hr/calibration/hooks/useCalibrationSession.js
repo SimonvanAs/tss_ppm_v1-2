@@ -46,14 +46,26 @@ export function useCalibrationSession(sessionId) {
 
   // Ref for tracking mounted state to prevent memory leaks
   const mountedRef = useRef(true);
+  // Ref for AbortController to cancel in-flight requests on unmount
+  const abortControllerRef = useRef(null);
 
   const loadSession = useCallback(async () => {
+    // Abort any previous in-flight request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    // Create new AbortController for this request
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    const { signal } = abortController;
+
     if (!mountedRef.current) return;
 
     try {
       setUiState(prev => ({ ...prev, isLoading: true, error: null }));
 
-      const session = await calibrationApi.getSession(sessionId);
+      const session = await calibrationApi.getSession(sessionId, { signal });
 
       // Check if still mounted before updating state
       if (!mountedRef.current) return;
@@ -65,10 +77,10 @@ export function useCalibrationSession(sessionId) {
 
       if (['IN_PROGRESS', 'PENDING_APPROVAL', 'COMPLETED'].includes(session.status)) {
         const [itemsData, distData, anomalyData, comparisonData] = await Promise.all([
-          calibrationApi.getItems(sessionId),
-          calibrationApi.getDistribution(sessionId),
-          calibrationApi.getAnomalies(sessionId).catch(() => ({ anomalies: [] })),
-          calibrationApi.getComparison(sessionId).catch(() => null),
+          calibrationApi.getItems(sessionId, {}, { signal }),
+          calibrationApi.getDistribution(sessionId, { signal }),
+          calibrationApi.getAnomalies(sessionId, { signal }).catch(() => ({ anomalies: [] })),
+          calibrationApi.getComparison(sessionId, { signal }).catch(() => null),
         ]);
 
         // Check if still mounted before updating state
@@ -82,6 +94,9 @@ export function useCalibrationSession(sessionId) {
 
       setSessionData({ session, items, distribution, anomalies, comparison });
     } catch (err) {
+      // Ignore abort errors - these are expected on unmount/navigation
+      if (err.name === 'AbortError') return;
+
       // Only update error state if still mounted
       if (!mountedRef.current) return;
       console.error('Failed to load calibration session:', err);
@@ -93,13 +108,17 @@ export function useCalibrationSession(sessionId) {
     }
   }, [sessionId]);
 
-  // Effect with cleanup to prevent memory leaks
+  // Effect with cleanup to prevent memory leaks and cancel in-flight requests
   useEffect(() => {
     mountedRef.current = true;
     loadSession();
 
     return () => {
       mountedRef.current = false;
+      // Cancel any in-flight requests on unmount
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
   }, [loadSession]);
 
