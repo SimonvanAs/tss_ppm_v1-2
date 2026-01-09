@@ -64,7 +64,7 @@ describe('Analytics Routes', () => {
   const setupApp = async (role: UserRole = UserRole.HR) => {
     if (app) await app.close();
     app = Fastify({ logger: false });
-    app.decorate('prisma', mockPrisma);
+    app.decorate('prisma', mockPrisma as any);
     app.decorate('authenticate', createAuthenticateDecorator(role));
     app.decorate('authorize', createAuthorizeDecorator);
     await app.register(analyticsRoutes);

@@ -78,6 +78,7 @@ describe('Admin Routes', () => {
   };
 
   const mockAudit = {
+    log: vi.fn(),
     logFromRequest: vi.fn(),
   };
 
@@ -100,8 +101,8 @@ describe('Admin Routes', () => {
       };
       request.tenant = {
         opcoId: 'opco-123',
-        isSuperAdmin: role === UserRole.TSS_SUPER_ADMIN,
-        hasGroupAccess: role === UserRole.TSS_SUPER_ADMIN,
+        isSuperAdmin: role === UserRole.ADMIN,
+        hasGroupAccess: role === UserRole.ADMIN,
       };
     };
   };
@@ -119,11 +120,11 @@ describe('Admin Routes', () => {
     };
   };
 
-  const setupApp = async (role: UserRole = UserRole.OPCO_ADMIN) => {
+  const setupApp = async (role: UserRole = UserRole.ADMIN) => {
     if (app) await app.close();
     app = Fastify({ logger: false });
-    app.decorate('prisma', mockPrisma);
-    app.decorate('audit', mockAudit);
+    app.decorate('prisma', mockPrisma as any);
+    app.decorate('audit', mockAudit as any);
     app.decorate('authenticate', createAuthenticateDecorator(role));
     app.decorate('authorize', createAuthorizeDecorator);
     await app.register(adminRoutes);
@@ -143,7 +144,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /function-titles', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list function titles', async () => {
@@ -155,7 +156,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/function-titles',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -178,7 +179,7 @@ describe('Admin Routes', () => {
 
   describe('POST /function-titles', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should create a function title', async () => {
@@ -192,7 +193,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/function-titles',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -206,7 +207,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /function-titles/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update a function title', async () => {
@@ -221,7 +222,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/function-titles/ft-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -239,7 +240,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/function-titles/non-existent',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -253,7 +254,7 @@ describe('Admin Routes', () => {
 
   describe('DELETE /function-titles/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should soft delete a function title without users', async () => {
@@ -267,7 +268,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/function-titles/ft-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(204);
@@ -283,7 +284,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/function-titles/ft-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(400);
@@ -295,7 +296,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/function-titles/non-existent',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(404);
@@ -307,7 +308,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /business-units', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list business units', async () => {
@@ -319,7 +320,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/business-units',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -330,7 +331,7 @@ describe('Admin Routes', () => {
 
   describe('POST /business-units', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should create a business unit', async () => {
@@ -345,7 +346,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/business-units',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -364,7 +365,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/business-units',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -379,7 +380,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /business-units/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update a business unit', async () => {
@@ -393,7 +394,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/business-units/bu-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -411,7 +412,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/business-units/non-existent',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -425,7 +426,7 @@ describe('Admin Routes', () => {
 
   describe('DELETE /business-units/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should soft delete a business unit without users', async () => {
@@ -439,7 +440,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/business-units/bu-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(204);
@@ -455,7 +456,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/business-units/bu-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(400);
@@ -467,7 +468,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /tov-levels', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list TOV levels', async () => {
@@ -479,7 +480,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/tov-levels',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -488,7 +489,7 @@ describe('Admin Routes', () => {
 
   describe('POST /tov-levels', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should create a TOV level', async () => {
@@ -502,7 +503,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/tov-levels',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -517,7 +518,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /tov-levels/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update a TOV level', async () => {
@@ -531,7 +532,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/tov-levels/tov-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -548,7 +549,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /competencies', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list competencies', async () => {
@@ -559,7 +560,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/competencies',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -568,7 +569,7 @@ describe('Admin Routes', () => {
 
   describe('POST /competencies', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should validate required fields', async () => {
@@ -576,7 +577,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/competencies',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {},
@@ -588,7 +589,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /competencies/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update a competency', async () => {
@@ -602,7 +603,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/competencies/comp-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -616,7 +617,7 @@ describe('Admin Routes', () => {
 
   describe('DELETE /competencies/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should delete a competency', async () => {
@@ -626,7 +627,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/competencies/comp-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(204);
@@ -638,7 +639,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/competencies/non-existent',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(404);
@@ -650,7 +651,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /users', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list users', async () => {
@@ -661,7 +662,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/users',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -670,7 +671,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /users/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should require admin role', async () => {
@@ -697,7 +698,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /opcos', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.TSS_SUPER_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list OpCos for super admin', async () => {
@@ -708,7 +709,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/opcos',
-        headers: authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -717,7 +718,7 @@ describe('Admin Routes', () => {
 
   describe('POST /opcos', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.TSS_SUPER_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should create an OpCo', async () => {
@@ -731,7 +732,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/opcos',
         headers: {
-          ...authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -746,7 +747,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /opcos/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.TSS_SUPER_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update an OpCo', async () => {
@@ -760,7 +761,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/opcos/opco-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -777,7 +778,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /settings', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should require admin role', async () => {
@@ -793,7 +794,7 @@ describe('Admin Routes', () => {
     });
 
     it('should require authentication', async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
 
       const response = await app.inject({
         method: 'GET',
@@ -806,7 +807,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /settings', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should require admin role', async () => {
@@ -836,7 +837,7 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /teams', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should list teams', async () => {
@@ -847,7 +848,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'GET',
         url: '/teams',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -856,7 +857,7 @@ describe('Admin Routes', () => {
 
   describe('POST /teams', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should validate required fields', async () => {
@@ -864,7 +865,7 @@ describe('Admin Routes', () => {
         method: 'POST',
         url: '/teams',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {},
@@ -876,7 +877,7 @@ describe('Admin Routes', () => {
 
   describe('PATCH /teams/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should update a team', async () => {
@@ -890,7 +891,7 @@ describe('Admin Routes', () => {
         method: 'PATCH',
         url: '/teams/team-1',
         headers: {
-          ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+          ...authHeader(createRoleToken(UserRole.ADMIN)),
           'content-type': 'application/json',
         },
         payload: {
@@ -904,7 +905,7 @@ describe('Admin Routes', () => {
 
   describe('DELETE /teams/:id', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should delete a team without users', async () => {
@@ -917,7 +918,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/teams/team-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(204);
@@ -932,7 +933,7 @@ describe('Admin Routes', () => {
       const response = await app.inject({
         method: 'DELETE',
         url: '/teams/team-1',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(400);
@@ -944,14 +945,14 @@ describe('Admin Routes', () => {
   // ============================================
   describe('GET /team-types', () => {
     beforeAll(async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
     });
 
     it('should return team types', async () => {
       const response = await app.inject({
         method: 'GET',
         url: '/team-types',
-        headers: authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+        headers: authHeader(createRoleToken(UserRole.ADMIN)),
       });
 
       expect(response.statusCode).toBe(200);
@@ -1203,7 +1204,7 @@ describe('Admin Routes', () => {
     });
 
     it('should require authentication', async () => {
-      await setupApp(UserRole.OPCO_ADMIN);
+      await setupApp(UserRole.ADMIN);
 
       const response = await app.inject({
         method: 'GET',

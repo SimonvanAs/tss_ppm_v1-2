@@ -108,7 +108,8 @@ let jwksClientInstance: jwksClient.JwksClient | null = null;
 
 const getJwksClient = (): jwksClient.JwksClient => {
   if (!jwksClientInstance) {
-    const jwksUri = `${config.keycloak.url}/realms/${config.keycloak.realm}/protocol/openid-connect/certs`;
+    // Use internal URL for JWKS fetching (accessible from within Docker network)
+    const jwksUri = `${config.keycloak.internalUrl}/realms/${config.keycloak.realm}/protocol/openid-connect/certs`;
     jwksClientInstance = jwksClient({
       jwksUri,
       cache: true,

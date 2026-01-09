@@ -23,6 +23,7 @@ describe('Auth Routes', () => {
   };
 
   const mockAudit = {
+    log: vi.fn(),
     logFromRequest: vi.fn(),
   };
 
@@ -30,8 +31,8 @@ describe('Auth Routes', () => {
     app = Fastify({ logger: false });
 
     // Decorate with mocks
-    app.decorate('prisma', mockPrisma);
-    app.decorate('audit', mockAudit);
+    app.decorate('prisma', mockPrisma as any);
+    app.decorate('audit', mockAudit as any);
 
     // Mock authenticate decorator
     app.decorate('authenticate', async (request: any, reply: any) => {

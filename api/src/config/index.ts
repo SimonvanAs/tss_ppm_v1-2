@@ -10,6 +10,7 @@ const envSchema = z.object({
 
   // Keycloak
   KEYCLOAK_URL: z.string().url(),
+  KEYCLOAK_INTERNAL_URL: z.string().url().optional(), // Internal URL for JWKS fetching (inside Docker)
   KEYCLOAK_REALM: z.string().default('tss-ppm'),
   KEYCLOAK_CLIENT_ID: z.string().default('tss-ppm-api'),
 
@@ -50,6 +51,7 @@ export const config = {
 
   keycloak: {
     url: env.KEYCLOAK_URL,
+    internalUrl: env.KEYCLOAK_INTERNAL_URL || env.KEYCLOAK_URL, // Use internal URL for JWKS if set, otherwise use main URL
     realm: env.KEYCLOAK_REALM,
     clientId: env.KEYCLOAK_CLIENT_ID,
   },

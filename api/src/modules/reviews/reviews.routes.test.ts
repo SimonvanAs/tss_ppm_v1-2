@@ -54,6 +54,7 @@ describe('Reviews Routes', () => {
   };
 
   const mockAudit = {
+    log: vi.fn(),
     logFromRequest: vi.fn(),
   };
 
@@ -76,7 +77,7 @@ describe('Reviews Routes', () => {
       };
       request.tenant = {
         opcoId: 'opco-123',
-        isSuperAdmin: role === UserRole.TSS_SUPER_ADMIN,
+        isSuperAdmin: role === UserRole.ADMIN,
         hasGroupAccess: false,
       };
     };
@@ -98,8 +99,8 @@ describe('Reviews Routes', () => {
   const setupApp = async (role: UserRole = UserRole.HR) => {
     if (app) await app.close();
     app = Fastify({ logger: false });
-    app.decorate('prisma', mockPrisma);
-    app.decorate('audit', mockAudit);
+    app.decorate('prisma', mockPrisma as any);
+    app.decorate('audit', mockAudit as any);
     app.decorate('authenticate', createAuthenticateDecorator(role));
     app.decorate('authorize', createAuthorizeDecorator);
     await app.register(reviewsRoutes);

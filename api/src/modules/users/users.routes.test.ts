@@ -24,6 +24,7 @@ describe('Users Routes', () => {
   };
 
   const mockAudit = {
+    log: vi.fn(),
     logFromRequest: vi.fn(),
   };
 
@@ -70,8 +71,8 @@ describe('Users Routes', () => {
   const setupApp = async (role: UserRole = UserRole.ADMIN) => {
     if (app) await app.close();
     app = Fastify({ logger: false });
-    app.decorate('prisma', mockPrisma);
-    app.decorate('audit', mockAudit);
+    app.decorate('prisma', mockPrisma as any);
+    app.decorate('audit', mockAudit as any);
     app.decorate('authenticate', createAuthenticateDecorator(role));
     app.decorate('authorize', createAuthorizeDecorator);
     await app.register(usersRoutes);
