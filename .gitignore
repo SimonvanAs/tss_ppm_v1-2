@@ -54,4 +54,5 @@ coverage/
 hr-performance-app/coverage/
 
 # Claude Code local settings
-.claude/
+.claude/*
+!.claude/agents/
