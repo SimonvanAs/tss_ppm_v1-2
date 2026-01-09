@@ -3,6 +3,7 @@
  * Generates a PDF document with signature block for completed reviews
  */
 import jsPDF from 'jspdf';
+import { formatDate } from './dateHelpers';
 
 const COLORS = {
   primary: [0, 74, 145],       // #004A91 Navy Blue
@@ -41,20 +42,6 @@ function roundToGridPosition(score) {
   if (score < 1.67) return 1;
   if (score < 2.34) return 2;
   return 3;
-}
-
-/**
- * Format date to locale string
- */
-function formatDate(dateString) {
-  if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 /**
@@ -361,7 +348,7 @@ export async function generateSignedReviewPDF(reviewData, signatureData, options
     addNewLine(4);
     doc.setFont('helvetica', 'italic');
     doc.text(`Signed by: ${signatureData.employee.name}`, margin + 5, y);
-    doc.text(`Date: ${formatDate(signatureData.employee.signedAt)}`, margin + 80, y);
+    doc.text(`Date: ${formatDate(signatureData.employee.signedAt, 'long')}`, margin + 80, y);
     addNewLine(4);
     if (signatureData.employee.comment) {
       doc.setTextColor(...COLORS.accent);
@@ -398,7 +385,7 @@ export async function generateSignedReviewPDF(reviewData, signatureData, options
     addNewLine(4);
     doc.setFont('helvetica', 'italic');
     doc.text(`Signed by: ${signatureData.manager.name}`, margin + 5, y);
-    doc.text(`Date: ${formatDate(signatureData.manager.signedAt)}`, margin + 80, y);
+    doc.text(`Date: ${formatDate(signatureData.manager.signedAt, 'long')}`, margin + 80, y);
     addNewLine(4);
     if (signatureData.manager.comment) {
       doc.setTextColor(...COLORS.accent);
