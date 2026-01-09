@@ -5,6 +5,7 @@ import { calculateWhatScore, calculateHowScore as calculateHowScoreFromObject } 
 
 // Helper to convert API competency scores array to object format for scoring
 function competencyScoresToObject(competencyScores, stage) {
+  if (!Array.isArray(competencyScores)) return {};
   const scoreField = stage === 'END_YEAR_REVIEW' ? 'scoreEndYear' : 'scoreMidYear';
   return competencyScores.reduce((acc, cs) => {
     const score = cs[scoreField];
@@ -17,6 +18,7 @@ function competencyScoresToObject(competencyScores, stage) {
 
 // Helper to convert API goals array to format for scoring
 function goalsToScoringFormat(goals, stage) {
+  if (!Array.isArray(goals)) return [];
   const scoreField = stage === 'END_YEAR_REVIEW' ? 'scoreEndYear' : 'scoreMidYear';
   return goals.map(g => ({
     ...g,

@@ -31,7 +31,8 @@ export function HowAxisReview() {
 
   // Create a lookup for competency scores by competencyLevelId
   const scoresByLevelId = {};
-  competencyScores.forEach(cs => {
+  const scoresArray = Array.isArray(competencyScores) ? competencyScores : [];
+  scoresArray.forEach(cs => {
     scoresByLevelId[cs.competencyLevelId] = cs;
   });
 
@@ -85,7 +86,7 @@ export function HowAxisReview() {
   }
 
   // Check for veto (any competency with score 1)
-  const hasVeto = competencyScores.some(cs => cs[scoreField] === 1);
+  const hasVeto = scoresArray.some(cs => cs[scoreField] === 1);
 
   return (
     <section className="section how-axis card">
