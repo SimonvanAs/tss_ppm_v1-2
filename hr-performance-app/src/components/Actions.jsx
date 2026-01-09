@@ -10,6 +10,7 @@ import {
   mapLevelToGrid,
   getGridColor
 } from '../utils/scoring';
+import { ConfirmModal } from './ConfirmModal';
 import './Actions.css';
 
 export function Actions() {
@@ -17,6 +18,7 @@ export function Actions() {
   const { formData, sessionCode, validate, clearSession, showSaveIndicator, manualSave } = useForm();
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   // Handle Ctrl+S to save
   useEffect(() => {
@@ -52,9 +54,12 @@ export function Actions() {
   };
 
   const handleClear = () => {
-    if (window.confirm(t('actions.confirmClear'))) {
-      clearSession();
-    }
+    setShowClearConfirm(true);
+  };
+
+  const handleConfirmClear = () => {
+    clearSession();
+    setShowClearConfirm(false);
   };
 
   return (
@@ -111,6 +116,16 @@ export function Actions() {
           onClose={() => setShowPreview(false)}
         />
       )}
+
+      <ConfirmModal
+        isOpen={showClearConfirm}
+        title={t('actions.clearSessionTitle') || 'Clear Session'}
+        message={t('actions.confirmClear')}
+        confirmLabel={t('actions.clearSession')}
+        onConfirm={handleConfirmClear}
+        onClose={() => setShowClearConfirm(false)}
+        variant="danger"
+      />
     </>
   );
 }
