@@ -1,12 +1,42 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
-import { CalibrationSession } from './CalibrationSession';
+import React from 'react';
+import { CalibrationSession } from './hr/calibration/CalibrationSession';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
 
 // Regression test for GitHub issue #81: Bug: layout in calibration not working
 // The calibration session page layout was broken because CSS classes were missing
+
+// Mock the calibration components used by the refactored CalibrationSession
+// Using async factory to ensure React is available
+vi.mock('../components/calibration', async () => {
+  const React = await import('react');
+  return {
+    CalibrationGrid: function MockCalibrationGrid({ items, selectedCell, onCellClick }) {
+      return React.createElement('div', { className: 'calibration-grid', 'data-testid': 'calibration-grid' }, 'Mock Grid');
+    },
+    CalibrationGridComparison: function MockCalibrationGridComparison() {
+      return React.createElement('div', null, 'Mock Grid Comparison');
+    },
+    CalibrationEmployeeCard: function MockEmployeeCard({ item }) {
+      return React.createElement('div', { className: 'employee-card' }, item?.id);
+    },
+    CalibrationDistributionBar: function MockDistributionBar() {
+      return React.createElement('div', null, 'Mock Distribution Bar');
+    },
+    DistributionComparison: function MockDistributionComparison() {
+      return React.createElement('div', null, 'Mock Distribution Comparison');
+    },
+    AnomalyAlertPanel: function MockAnomalyPanel() {
+      return React.createElement('div', null, 'Mock Anomaly Panel');
+    },
+    AnomalyAlertItem: function MockAnomalyItem() {
+      return React.createElement('div', null, 'Mock Anomaly Item');
+    },
+  };
+});
 
 // Mock the API
 vi.mock('../services/api', async (importOriginal) => {
