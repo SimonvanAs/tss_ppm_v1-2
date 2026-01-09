@@ -423,3 +423,325 @@ describe('formatScore', () => {
     expect(formatScore(null)).toBe('-');
   });
 });
+
+// ============================================
+// EDGE CASE TESTS (tp-09x)
+// ============================================
+
+describe('calculateWhatScore edge cases', () => {
+  it('should handle extremely unbalanced weights (99% on one goal)', () => {
+    const goals = [
+      { title: 'Main Goal', weight: 99, scoreMidYear: 3, scoreEndYear: null },
+      { title: 'Minor Goal', weight: 1, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    // (3 * 99 + 1 * 1) / 100 = 298 / 100 = 2.98
+    expect(calculateWhatScore(goals, 'midYear')).toBe(2.98);
+  });
+
+  it('should handle single goal with 100% weight', () => {
+    const goals = [
+      { title: 'Only Goal', weight: 100, scoreMidYear: 2, scoreEndYear: null },
+    ];
+    expect(calculateWhatScore(goals, 'midYear')).toBe(2);
+  });
+
+  it('should handle decimal weights precisely', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 33.33, scoreMidYear: 3, scoreEndYear: null },
+      { title: 'Goal 2', weight: 33.33, scoreMidYear: 2, scoreEndYear: null },
+      { title: 'Goal 3', weight: 33.34, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    // (3*33.33 + 2*33.33 + 1*33.34) / 100 = 199.99 / 100 ≈ 2
+    const score = calculateWhatScore(goals, 'midYear');
+    expect(score).toBeCloseTo(2, 2);
+  });
+
+  it('should handle zero weight goals (ignored)', () => {
+    const goals = [
+      { title: 'Real Goal', weight: 100, scoreMidYear: 3, scoreEndYear: null },
+      { title: 'Zero Weight Goal', weight: 0, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    // Zero weight goal should be ignored
+    expect(calculateWhatScore(goals, 'midYear')).toBe(3);
+  });
+
+  it('should handle all goals with zero weight', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 0, scoreMidYear: 3, scoreEndYear: null },
+      { title: 'Goal 2', weight: 0, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    expect(calculateWhatScore(goals, 'midYear')).toBeNull();
+  });
+
+  it('should handle scores at exact boundaries', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 100, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    expect(calculateWhatScore(goals, 'midYear')).toBe(1);
+
+    goals[0].scoreMidYear = 3;
+    expect(calculateWhatScore(goals, 'midYear')).toBe(3);
+  });
+
+  it('should handle many goals (9 goals as per system max)', () => {
+    const goals = Array.from({ length: 9 }, (_, i) => ({
+      title: `Goal ${i + 1}`,
+      weight: 100 / 9,
+      scoreMidYear: (i % 3) + 1, // alternates 1, 2, 3
+      scoreEndYear: null,
+    }));
+    // Sum: 3*(1+2+3) = 18, divided by 9 = 2
+    const score = calculateWhatScore(goals, 'midYear');
+    expect(score).toBeCloseTo(2, 1);
+  });
+
+  it('should handle whitespace-only titles as empty', () => {
+    const goals = [
+      { title: '   ', weight: 50, scoreMidYear: 1, scoreEndYear: null },
+      { title: '\t\n', weight: 50, scoreMidYear: 1, scoreEndYear: null },
+    ];
+    expect(calculateWhatScore(goals, 'midYear')).toBeNull();
+  });
+
+  it('should handle mixed null and valid scores', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 50, scoreMidYear: 3, scoreEndYear: null },
+      { title: 'Goal 2', weight: 50, scoreMidYear: null, scoreEndYear: null },
+    ];
+    // Only first goal counts
+    expect(calculateWhatScore(goals, 'midYear')).toBe(3);
+  });
+});
+
+describe('calculateHowScore edge cases', () => {
+  it('should handle exactly 5 scores (not enough)', () => {
+    const scores = Array(5).fill({ scoreMidYear: 3, scoreEndYear: null });
+    expect(calculateHowScore(scores, 'midYear')).toBeNull();
+  });
+
+  it('should handle more than 6 scores (uses first 6 with valid scores)', () => {
+    const scores = [
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 1, scoreEndYear: null }, // 7th score
+    ];
+    // Filter only gets 6, but the actual array has 7
+    // The implementation filters and counts, so 7 scored items = null
+    // Actually no, looking at the code: it filters, then checks length !== 6
+    // With 7 items all having scores, filter returns 7, then length !== 6 returns null
+    expect(calculateHowScore(scores, 'midYear')).toBeNull();
+  });
+
+  it('should apply VETO immediately with first score being 1', () => {
+    const scores = [
+      { scoreMidYear: 1, scoreEndYear: null }, // VETO
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+    ];
+    expect(calculateHowScore(scores, 'midYear')).toBe(1);
+  });
+
+  it('should apply VETO with last score being 1', () => {
+    const scores = [
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 1, scoreEndYear: null }, // VETO
+    ];
+    expect(calculateHowScore(scores, 'midYear')).toBe(1);
+  });
+
+  it('should not apply VETO for score of 2', () => {
+    const scores = Array(6).fill({ scoreMidYear: 2, scoreEndYear: null });
+    expect(calculateHowScore(scores, 'midYear')).toBe(2);
+  });
+
+  it('should calculate average correctly at boundaries', () => {
+    // All 2s = 2.0
+    expect(calculateHowScore(
+      Array(6).fill({ scoreMidYear: 2, scoreEndYear: null }),
+      'midYear'
+    )).toBe(2);
+
+    // All 3s = 3.0
+    expect(calculateHowScore(
+      Array(6).fill({ scoreMidYear: 3, scoreEndYear: null }),
+      'midYear'
+    )).toBe(3);
+  });
+
+  it('should handle mixed stages independently', () => {
+    const scores = [
+      { scoreMidYear: 1, scoreEndYear: 3 },
+      { scoreMidYear: 3, scoreEndYear: 3 },
+      { scoreMidYear: 3, scoreEndYear: 3 },
+      { scoreMidYear: 3, scoreEndYear: 3 },
+      { scoreMidYear: 3, scoreEndYear: 3 },
+      { scoreMidYear: 3, scoreEndYear: 3 },
+    ];
+    // midYear has VETO (1), endYear is all 3s
+    expect(calculateHowScore(scores, 'midYear')).toBe(1);
+    expect(calculateHowScore(scores, 'endYear')).toBe(3);
+  });
+});
+
+describe('roundToGridPosition edge cases', () => {
+  it('should round 1.49 down to 1', () => {
+    expect(roundToGridPosition(1.49)).toBe(1);
+  });
+
+  it('should round 1.50 up to 2', () => {
+    expect(roundToGridPosition(1.5)).toBe(2);
+  });
+
+  it('should round 2.49 down to 2', () => {
+    expect(roundToGridPosition(2.49)).toBe(2);
+  });
+
+  it('should round 2.50 up to 3', () => {
+    expect(roundToGridPosition(2.5)).toBe(3);
+  });
+
+  it('should handle exact integers', () => {
+    expect(roundToGridPosition(1)).toBe(1);
+    expect(roundToGridPosition(2)).toBe(2);
+    expect(roundToGridPosition(3)).toBe(3);
+  });
+
+  it('should handle very small decimal differences', () => {
+    expect(roundToGridPosition(1.4999999)).toBe(1);
+    expect(roundToGridPosition(1.5000001)).toBe(2);
+  });
+
+  it('should handle undefined as null', () => {
+    expect(roundToGridPosition(undefined as unknown as number | null)).toBeNull();
+  });
+});
+
+describe('validateWeights edge cases', () => {
+  it('should handle exactly 100% with many decimal places', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 33.333333333, scoreMidYear: null, scoreEndYear: null },
+      { title: 'Goal 2', weight: 33.333333333, scoreMidYear: null, scoreEndYear: null },
+      { title: 'Goal 3', weight: 33.333333334, scoreMidYear: null, scoreEndYear: null },
+    ];
+    expect(validateWeights(goals)).toBe(true);
+  });
+
+  it('should handle weights just outside tolerance', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 99.98, scoreMidYear: null, scoreEndYear: null },
+    ];
+    // 99.98 is 0.02 away from 100, which is > 0.01 tolerance
+    expect(validateWeights(goals)).toBe(false);
+  });
+
+  it('should handle weights just inside tolerance', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 99.995, scoreMidYear: null, scoreEndYear: null },
+    ];
+    // 99.995 is 0.005 away from 100, which is < 0.01 tolerance
+    expect(validateWeights(goals)).toBe(true);
+  });
+
+  it('should handle mix of titled and untitled goals', () => {
+    const goals = [
+      { title: 'Valid', weight: 100, scoreMidYear: null, scoreEndYear: null },
+      { title: '', weight: 999, scoreMidYear: null, scoreEndYear: null }, // ignored
+      { title: null as unknown as string, weight: 999, scoreMidYear: null, scoreEndYear: null }, // ignored
+    ];
+    expect(validateWeights(goals)).toBe(true);
+  });
+});
+
+describe('calculateReviewScores edge cases', () => {
+  it('should handle edge case grid position at 1.5', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 100, scoreMidYear: 1.5, scoreEndYear: null },
+    ];
+    const competencies = [
+      { scoreMidYear: 1.5, scoreEndYear: null },
+      { scoreMidYear: 1.5, scoreEndYear: null },
+      { scoreMidYear: 1.5, scoreEndYear: null },
+      { scoreMidYear: 1.5, scoreEndYear: null },
+      { scoreMidYear: 1.5, scoreEndYear: null },
+      { scoreMidYear: 1.5, scoreEndYear: null },
+    ];
+
+    const result = calculateReviewScores(goals, competencies, 'midYear');
+
+    // 1.5 rounds to 2
+    expect(result.whatGridPosition).toBe(2);
+    expect(result.howGridPosition).toBe(2);
+    expect(result.gridLabel).toBe('Solid Performer');
+  });
+
+  it('should handle edge case grid position at 2.5', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 100, scoreMidYear: 2.5, scoreEndYear: null },
+    ];
+    const competencies = [
+      { scoreMidYear: 2.5, scoreEndYear: null },
+      { scoreMidYear: 2.5, scoreEndYear: null },
+      { scoreMidYear: 2.5, scoreEndYear: null },
+      { scoreMidYear: 2.5, scoreEndYear: null },
+      { scoreMidYear: 2.5, scoreEndYear: null },
+      { scoreMidYear: 2.5, scoreEndYear: null },
+    ];
+
+    const result = calculateReviewScores(goals, competencies, 'midYear');
+
+    // 2.5 rounds to 3
+    expect(result.whatGridPosition).toBe(3);
+    expect(result.howGridPosition).toBe(3);
+    expect(result.gridLabel).toBe('Star Performer');
+  });
+
+  it('should handle mismatched WHAT and HOW grid positions', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 100, scoreMidYear: 3, scoreEndYear: null },
+    ];
+    const competencies = [
+      { scoreMidYear: 1, scoreEndYear: null }, // VETO
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+      { scoreMidYear: 3, scoreEndYear: null },
+    ];
+
+    const result = calculateReviewScores(goals, competencies, 'midYear');
+
+    expect(result.whatGridPosition).toBe(3);
+    expect(result.howGridPosition).toBe(1); // VETO applied
+    expect(result.gridLabel).toBe('Results Only'); // WHAT=3, HOW=1
+    expect(result.gridColor).toBe('#FFA500'); // Orange
+  });
+
+  it('should handle partial data gracefully', () => {
+    const goals = [
+      { title: 'Goal 1', weight: 100, scoreMidYear: 3, scoreEndYear: null },
+    ];
+    const competencies = [
+      { scoreMidYear: 2, scoreEndYear: null },
+      { scoreMidYear: 2, scoreEndYear: null },
+      // Only 2 competencies - incomplete
+    ];
+
+    const result = calculateReviewScores(goals, competencies, 'midYear');
+
+    expect(result.whatScore).toBe(3);
+    expect(result.howScore).toBeNull(); // Not enough competencies
+    expect(result.howGridPosition).toBeNull();
+    expect(result.gridLabel).toBe(''); // No label for incomplete grid
+  });
+});

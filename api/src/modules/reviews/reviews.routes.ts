@@ -96,7 +96,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       ...(query.managerId && { managerId: query.managerId }),
     };
 
-    // Debug logging
+    // Debug logging (dev-only)
     if (process.env.NODE_ENV === 'development') {
       fastify.log.debug({
         userRole: request.user.role,

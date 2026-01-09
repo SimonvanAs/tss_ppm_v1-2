@@ -1214,4 +1214,393 @@ describe('Admin Routes', () => {
       expect(response.statusCode).toBe(401);
     });
   });
+
+  // ============================================
+  // SCHEMA VALIDATION TESTS (tp-i61)
+  // ============================================
+  describe('Schema Validation', () => {
+    beforeAll(async () => {
+      await setupApp(UserRole.OPCO_ADMIN);
+    });
+
+    describe('POST /function-titles schema validation', () => {
+      it('should reject missing required name field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/function-titles',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            description: 'Description without name',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject empty payload', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/function-titles',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {},
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject invalid sortOrder type', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/function-titles',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            name: 'Valid Name',
+            sortOrder: 'not-a-number',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+
+    describe('POST /business-units schema validation', () => {
+      it('should reject missing code field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/business-units',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            name: 'Valid Name',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing name field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/business-units',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            code: 'VALID',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject empty payload', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/business-units',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {},
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+
+    describe('POST /tov-levels schema validation', () => {
+      it('should reject missing code field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/tov-levels',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            name: 'Valid Name',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing name field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/tov-levels',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            code: 'X',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject empty payload', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/tov-levels',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {},
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+
+    describe('POST /competencies schema validation', () => {
+      it('should reject missing competencyId field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/competencies',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            tovLevelId: 'tov-1',
+            category: 'Leadership',
+            subcategory: 'Communication',
+            title: { en: 'Title' },
+            indicators: { en: ['Indicator 1'] },
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing tovLevelId field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/competencies',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            competencyId: 'comp-1',
+            category: 'Leadership',
+            subcategory: 'Communication',
+            title: { en: 'Title' },
+            indicators: { en: ['Indicator 1'] },
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing category field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/competencies',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            competencyId: 'comp-1',
+            tovLevelId: 'tov-1',
+            subcategory: 'Communication',
+            title: { en: 'Title' },
+            indicators: { en: ['Indicator 1'] },
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing title field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/competencies',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            competencyId: 'comp-1',
+            tovLevelId: 'tov-1',
+            category: 'Leadership',
+            subcategory: 'Communication',
+            indicators: { en: ['Indicator 1'] },
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing indicators field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/competencies',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            competencyId: 'comp-1',
+            tovLevelId: 'tov-1',
+            category: 'Leadership',
+            subcategory: 'Communication',
+            title: { en: 'Title' },
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+
+    describe('PATCH /users/:id schema validation', () => {
+      beforeAll(async () => {
+        await setupApp(UserRole.OPCO_ADMIN);
+      });
+
+      it('should reject invalid role enum value', async () => {
+        mockPrisma.user.findFirst.mockResolvedValue({ id: 'u-1', email: 'test@example.com' });
+
+        const response = await app.inject({
+          method: 'PATCH',
+          url: '/users/u-1',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            role: 'INVALID_ROLE',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should NOT reject valid role enum values', async () => {
+        mockPrisma.user.findFirst.mockResolvedValue({ id: 'u-1', email: 'test@example.com' });
+        mockPrisma.user.update.mockResolvedValue({ id: 'u-1', role: 'MANAGER' });
+
+        const response = await app.inject({
+          method: 'PATCH',
+          url: '/users/u-1',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            role: 'MANAGER',
+          },
+        });
+
+        // Valid role should not be rejected by schema validation (400)
+        // Note: May return 500 due to mock setup, but should NOT be 400
+        expect(response.statusCode).not.toBe(400);
+      });
+    });
+
+    describe('POST /opcos schema validation', () => {
+      beforeAll(async () => {
+        await setupApp(UserRole.TSS_SUPER_ADMIN);
+      });
+
+      it('should reject missing name field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/opcos',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            displayName: 'Display Name Only',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing displayName field', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/opcos',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            name: 'name-only',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject empty payload', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/opcos',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.TSS_SUPER_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {},
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+
+    describe('POST /teams schema validation', () => {
+      beforeAll(async () => {
+        await setupApp(UserRole.OPCO_ADMIN);
+      });
+
+      it('should reject empty payload', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/teams',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {},
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+
+      it('should reject missing required fields', async () => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/teams',
+          headers: {
+            ...authHeader(createRoleToken(UserRole.OPCO_ADMIN)),
+            'content-type': 'application/json',
+          },
+          payload: {
+            description: 'Description only',
+          },
+        });
+
+        expect(response.statusCode).toBe(400);
+      });
+    });
+  });
 });
