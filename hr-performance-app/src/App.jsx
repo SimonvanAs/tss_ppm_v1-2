@@ -10,11 +10,16 @@ import { Sidebar } from './components/sidebar';
 import { WhisperLoadingBanner } from './components/WhisperLoadingBanner';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import {
+  // Main pages
+  Dashboard,
   MyReviews,
   NewReview,
-  ReviewForm,
+  // Manager pages
+  Team,
   TeamOverview,
   Approvals,
+  NineGrid,
+  // HR pages
   HRDashboard,
   AllReviews,
   HistoryDashboard,
@@ -22,6 +27,13 @@ import {
   CalibrationList,
   CalibrationSession,
   CalibrationReport,
+  Reports,
+  Calibration,
+  // Shared pages
+  ReviewForm,
+  ReviewDetail,
+  NotFound,
+  // Admin pages
   AdminLayout,
   AdminDashboard,
   UserManagement,
@@ -165,7 +177,19 @@ function AppRouter() {
       {/* Protected routes */}
       <Route
         path="/"
-        element={<Navigate to="/my-reviews" replace />}
+        element={
+          <ProtectedRoute>
+            <LanguageProvider>
+              <WhisperProvider>
+                <FormProvider>
+                  <PageWrapper>
+                    <Dashboard />
+                  </PageWrapper>
+                </FormProvider>
+              </WhisperProvider>
+            </LanguageProvider>
+          </ProtectedRoute>
+        }
       />
 
       <Route
@@ -228,6 +252,23 @@ function AppRouter() {
                 <FormProvider>
                   <PageWrapper>
                     <Approvals />
+                  </PageWrapper>
+                </FormProvider>
+              </WhisperProvider>
+            </LanguageProvider>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/nine-grid"
+        element={
+          <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
+            <LanguageProvider>
+              <WhisperProvider>
+                <FormProvider>
+                  <PageWrapper>
+                    <NineGrid />
                   </PageWrapper>
                 </FormProvider>
               </WhisperProvider>
@@ -446,8 +487,23 @@ function AppRouter() {
         }
       />
 
-      {/* Catch-all redirect */}
-      <Route path="*" element={<Navigate to="/my-reviews" replace />} />
+      {/* Catch-all - 404 page */}
+      <Route
+        path="*"
+        element={
+          <ProtectedRoute>
+            <LanguageProvider>
+              <WhisperProvider>
+                <FormProvider>
+                  <PageWrapper>
+                    <NotFound />
+                  </PageWrapper>
+                </FormProvider>
+              </WhisperProvider>
+            </LanguageProvider>
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
