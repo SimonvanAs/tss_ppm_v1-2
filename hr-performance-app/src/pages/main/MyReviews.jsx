@@ -23,8 +23,10 @@ export function MyReviews() {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await reviewsApi.list({ employeeId: user?.id });
-      setReviews(data.reviews || []);
+      const response = await reviewsApi.list({ employeeId: user?.id });
+      // API returns { data: [...], pagination: {...} }
+      const reviewsList = Array.isArray(response) ? response : (response.data || response.reviews || []);
+      setReviews(reviewsList);
     } catch (err) {
       console.error('Failed to load reviews:', err);
       setError(err.message);
