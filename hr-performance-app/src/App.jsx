@@ -320,7 +320,7 @@ function AppRouter() {
         path="/review/:reviewId"
         element={
           <ProtectedRoute>
-            <RouteProviders showSidebar={false} includeFormProvider={false}>
+            <RouteProviders showSidebar={false}>
               <ReviewForm />
             </RouteProviders>
           </ProtectedRoute>

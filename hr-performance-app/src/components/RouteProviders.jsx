@@ -73,28 +73,17 @@ export function PageWrapper({ children, showSidebar = true }) {
 /**
  * Standard route providers wrapper for protected pages
  * Wraps children with LanguageProvider, WhisperProvider, FormProvider, and PageWrapper
+ * Note: FormProvider is always included because Header component requires useForm()
  */
-export function RouteProviders({ children, showSidebar = true, includeFormProvider = true }) {
-  if (includeFormProvider) {
-    return (
-      <LanguageProvider>
-        <WhisperProvider>
-          <FormProvider>
-            <PageWrapper showSidebar={showSidebar}>
-              {children}
-            </PageWrapper>
-          </FormProvider>
-        </WhisperProvider>
-      </LanguageProvider>
-    );
-  }
-
+export function RouteProviders({ children, showSidebar = true }) {
   return (
     <LanguageProvider>
       <WhisperProvider>
-        <PageWrapper showSidebar={showSidebar}>
-          {children}
-        </PageWrapper>
+        <FormProvider>
+          <PageWrapper showSidebar={showSidebar}>
+            {children}
+          </PageWrapper>
+        </FormProvider>
       </WhisperProvider>
     </LanguageProvider>
   );
