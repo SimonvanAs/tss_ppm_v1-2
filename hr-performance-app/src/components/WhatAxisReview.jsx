@@ -27,9 +27,11 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
                     review?.status === 'COMPLETED';
   const scoreField = isEndYear ? 'scoreEndYear' : 'scoreMidYear';
 
-  const totalWeight = calculateTotalWeight(goals.map(g => ({ ...g, weight: String(g.weight || 0) })));
-  const isValidWeight = validateWeights(goals.map(g => ({ ...g, weight: String(g.weight || 0) })));
-  const scfGoals = goals.filter(g => g.goalType === GOAL_TYPES.SCF);
+  // Ensure goals is always an array
+  const safeGoals = Array.isArray(goals) ? goals : [];
+  const totalWeight = calculateTotalWeight(safeGoals.map(g => ({ ...g, weight: String(g.weight || 0) })));
+  const isValidWeight = validateWeights(safeGoals.map(g => ({ ...g, weight: String(g.weight || 0) })));
+  const scfGoals = safeGoals.filter(g => g.goalType === GOAL_TYPES.SCF);
   const hasScfFail = scfGoals.some(g => g.scfValue === SCF_VALUES.FAIL);
 
   const canEdit = canEditGoals();
@@ -60,7 +62,7 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
   };
 
   const handleVoiceInput = (goalId, field) => (transcript) => {
-    const goal = goals.find(g => g.id === goalId);
+    const goal = safeGoals.find(g => g.id === goalId);
     if (goal) {
       const currentValue = goal[field] || '';
       updateGoal(goalId, {
@@ -76,7 +78,7 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
         description: '',
         weight: 0,
         goalType: goalType || GOAL_TYPES.STANDARD,
-        sortOrder: goals.length,
+        sortOrder: safeGoals.length,
       });
     } catch (err) {
       console.error('Failed to add goal:', err);
@@ -121,7 +123,7 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
       )}
 
       <div className="goals-list">
-        {goals.map((goal, index) => {
+        {safeGoals.map((goal, index) => {
           const goalScore = goal[scoreField];
           return (
             <div
@@ -163,7 +165,7 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
                     SCF {goal.scfValue === SCF_VALUES.PASS ? '✓' : goal.scfValue === SCF_VALUES.FAIL ? '✗' : ''}
                   </span>
                 )}
-                {canEdit && goals.length > 1 && (
+                {canEdit && safeGoals.length > 1 && (
                   <button
                     type="button"
                     className="remove-goal"
@@ -283,7 +285,7 @@ export function WhatAxisReview({ karEnabled = true, scfEnabled = true }) {
           </div>
         </div>
 
-        {canEdit && goals.length < 9 ? (
+        {canEdit && safeGoals.length < 9 ? (
           <div className="add-goal-buttons">
             <button
               type="button"
