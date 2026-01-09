@@ -44,8 +44,9 @@ export function createRoleToken(role: UserRole, additionalPayload = {}): string 
     [UserRole.MANAGER]: 'manager',
     [UserRole.HR]: 'hr',
     [UserRole.ADMIN]: 'admin',
-    // TSS_SUPER_ADMIN maps to admin role in JWT (legacy role for test compatibility)
+    // Legacy roles map to admin role in JWT (for test compatibility)
     TSS_SUPER_ADMIN: 'admin',
+    OPCO_ADMIN: 'admin',
   };
 
   return createTestToken({

@@ -106,8 +106,8 @@ echo Test accounts (all passwords: test123):
 echo   employee@tss.eu   - Employee role
 echo   manager@tss.eu    - Manager role
 echo   hr@tss.eu         - HR role
-echo   admin@tss.eu      - OpCo Admin role
-echo   superadmin@tss.eu - TSS Super Admin role
+echo   admin@tss.eu      - Admin role
+echo   superadmin@tss.eu - Admin role with cross-OpCo access
 echo.
 echo Keycloak Admin Console:
 echo   URL:      http://localhost:8080/auth/admin

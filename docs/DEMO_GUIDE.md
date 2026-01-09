@@ -10,7 +10,7 @@ Quick start guide for new users who want to explore the system.
 | **Manager** | manager@tss.eu | test123 | Score your team, approve goal changes, view team 9-grid |
 | **HR** | hr@tss.eu | test123 | View all reviews, run analytics, manage calibration sessions |
 | **Admin** | admin@tss.eu | test123 | Full admin portal, manage users, configure competencies |
-| **Super Admin** | superadmin@tss.eu | test123 | Cross-OpCo access, global settings |
+| **Admin (Cross-OpCo)** | superadmin@tss.eu | test123 | Admin with cross-OpCo access (groupAccess=true) |
 
 Additional test employees (all with password `test123`):
 - `dev1@tss.eu` - David Developer (reports to Manager)

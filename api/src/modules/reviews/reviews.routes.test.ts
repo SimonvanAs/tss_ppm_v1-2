@@ -63,21 +63,28 @@ describe('Reviews Routes', () => {
       if (!authHeader?.startsWith('Bearer ')) {
         return reply.status(401).send({ error: { message: 'Unauthorized', statusCode: 401 } });
       }
+      // Map legacy roles to ADMIN for authorization checks
+      const legacyRoles = ['TSS_SUPER_ADMIN', 'OPCO_ADMIN'];
+      const effectiveRole = legacyRoles.includes(role as string) ? UserRole.ADMIN : role;
+      // TSS_SUPER_ADMIN gets groupAccess (cross-OpCo), OPCO_ADMIN does not
+      const hasGroupAccess = role === (UserRole as any).TSS_SUPER_ADMIN;
+
       request.user = {
         id: 'current-user-id',
         keycloakId: 'kc-current-user',
         email: 'current@example.com',
         firstName: 'Current',
         lastName: 'User',
-        role,
-        roles: [role.toLowerCase()],
+        role: effectiveRole,
+        roles: [effectiveRole.toLowerCase()],
         opcoId: 'opco-123',
+        groupAccess: hasGroupAccess,
         ...overrides,
       };
       request.tenant = {
         opcoId: 'opco-123',
-        isSuperAdmin: role === UserRole.TSS_SUPER_ADMIN,
-        hasGroupAccess: false,
+        isSuperAdmin: hasGroupAccess,
+        hasGroupAccess: hasGroupAccess,
       };
     };
   };
