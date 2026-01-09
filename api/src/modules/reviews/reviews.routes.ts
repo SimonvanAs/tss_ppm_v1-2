@@ -97,13 +97,15 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
     };
 
     // Debug logging
-    fastify.log.info({
-      userRole: request.user.role,
-      userKeycloakId: request.user.keycloakId,
-      tenantOpcoId: request.tenant?.opcoId,
-      roleFilter,
-      whereClause: where,
-    }, 'Reviews list query debug');
+    if (process.env.NODE_ENV === 'development') {
+      fastify.log.debug({
+        userRole: request.user.role,
+        userKeycloakId: request.user.keycloakId,
+        tenantOpcoId: request.tenant?.opcoId,
+        roleFilter,
+        whereClause: where,
+      }, 'Reviews list query debug');
+    }
 
     const [reviews, total] = await Promise.all([
       fastify.prisma.reviewCycle.findMany({
