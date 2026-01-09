@@ -1,22 +1,10 @@
+import { sanitizeInput } from './sanitize.js';
+
 export interface GoalImprovementContext {
   employeeName?: string;
   role?: string;
   department?: string;
   reviewPeriod?: string;
-}
-
-/**
- * Sanitize user input to prevent prompt injection attacks.
- * Removes control sequences and normalizes whitespace.
- */
-function sanitizeInput(input: string): string {
-  return input
-    // Remove null bytes and other control characters (except newlines and tabs)
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-    // Normalize multiple newlines to max 2
-    .replace(/\n{3,}/g, '\n\n')
-    // Trim excessive whitespace
-    .trim();
 }
 
 export function buildGoalImprovementPrompt(
