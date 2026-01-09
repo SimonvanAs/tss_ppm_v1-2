@@ -337,17 +337,17 @@ export function UserManagement() {
             <div className="admin-empty-text">{t('admin.users.noUsersDesc')}</div>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-          <table className="admin-table" style={{ minWidth: '800px' }}>
+          <div className="admin-table-scroll">
+          <table className="admin-table">
             <thead>
               <tr>
-                <th style={{ minWidth: '150px' }}>{t('admin.users.name')}</th>
-                <th style={{ minWidth: '180px' }}>{t('admin.users.email')}</th>
-                <th style={{ width: '120px' }}>{t('admin.users.role')}</th>
-                <th style={{ minWidth: '150px' }}>{t('admin.users.manager')}</th>
-                <th style={{ minWidth: '140px' }}>{t('admin.users.functionTitle')}</th>
-                <th style={{ width: '80px' }}>{t('admin.users.status')}</th>
-                <th style={{ width: '80px' }}>{t('admin.users.actions')}</th>
+                <th>{t('admin.users.name')}</th>
+                <th>{t('admin.users.email')}</th>
+                <th>{t('admin.users.role')}</th>
+                <th>{t('admin.users.manager')}</th>
+                <th>{t('admin.users.functionTitle')}</th>
+                <th>{t('admin.users.status')}</th>
+                <th>{t('admin.users.actions')}</th>
               </tr>
             </thead>
             <tbody>

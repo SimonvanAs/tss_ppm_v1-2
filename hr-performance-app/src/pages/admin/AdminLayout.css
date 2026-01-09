@@ -199,11 +199,19 @@
   color: #333;
 }
 
+/* Table scroll container */
+.admin-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
 /* Tables */
 .admin-table {
   width: 100%;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  table-layout: auto;
 }
 
 .admin-table th,
