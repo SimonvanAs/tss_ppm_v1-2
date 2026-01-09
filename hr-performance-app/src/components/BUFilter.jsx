@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useOpCo } from '../contexts/OpCoContext';
 import { adminApi } from '../services/api';
+import './BUFilter.css';
 
 const BU_FILTER_STORAGE_KEY = 'tss-ppm-bu-filter';
 
@@ -191,131 +192,6 @@ export function BUFilter({ selectedBUs, onBUChange, disabled = false }) {
           </div>
         </div>
       )}
-
-      <style>{`
-        .bu-filter-container {
-          position: relative;
-          display: inline-block;
-        }
-
-        .bu-filter-trigger {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          cursor: pointer;
-          min-width: 150px;
-          text-align: left;
-          background-image: none;
-          padding-right: 12px;
-        }
-
-        .bu-filter-trigger:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        .bu-filter-text {
-          flex: 1;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .bu-filter-chevron {
-          flex-shrink: 0;
-          transition: transform 0.2s ease;
-          color: #333;
-        }
-
-        .bu-filter-chevron.open {
-          transform: rotate(180deg);
-        }
-
-        .bu-filter-dropdown {
-          position: absolute;
-          top: calc(100% + 4px);
-          left: 0;
-          min-width: 200px;
-          max-width: 300px;
-          background: white;
-          border: 1px solid #ddd;
-          border-radius: 8px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-          z-index: 1000;
-          overflow: hidden;
-        }
-
-        .bu-filter-actions {
-          display: flex;
-          gap: 8px;
-          padding: 8px 12px;
-          background: #f8f9fa;
-        }
-
-        .bu-filter-action-btn {
-          flex: 1;
-          padding: 6px 12px;
-          border: none;
-          background: white;
-          border-radius: 4px;
-          font-size: 0.75rem;
-          font-weight: 500;
-          color: #004A91;
-          cursor: pointer;
-          transition: background 0.2s ease;
-        }
-
-        .bu-filter-action-btn:hover {
-          background: #e5e5e5;
-        }
-
-        .bu-filter-divider {
-          height: 1px;
-          background: #e5e5e5;
-        }
-
-        .bu-filter-options {
-          max-height: 240px;
-          overflow-y: auto;
-          padding: 4px 0;
-        }
-
-        .bu-filter-option {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 10px 12px;
-          cursor: pointer;
-          transition: background 0.15s ease;
-        }
-
-        .bu-filter-option:hover {
-          background: rgba(204, 14, 112, 0.05);
-        }
-
-        .bu-filter-option.selected {
-          background: rgba(204, 14, 112, 0.08);
-        }
-
-        .bu-filter-checkbox {
-          width: 16px;
-          height: 16px;
-          accent-color: #CC0E70;
-          cursor: pointer;
-        }
-
-        .bu-filter-option-text {
-          flex: 1;
-          font-size: 0.875rem;
-          color: #333;
-        }
-
-        .bu-filter-check {
-          color: #CC0E70;
-          flex-shrink: 0;
-        }
-      `}</style>
     </div>
   );
 }
