@@ -104,6 +104,18 @@ export function Sidebar({ isOpen, onClose }) {
     }
   };
 
+  // Close mobile sidebar on Escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose?.();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, onClose]);
+
   if (!isAuthenticated || !user) {
     return null;
   }

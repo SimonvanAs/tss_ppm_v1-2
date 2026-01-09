@@ -67,6 +67,24 @@
   border-left-color: #CC0E70;
 }
 
+/* Focus styles for keyboard navigation */
+.sidebar-item:focus-visible {
+  outline: 2px solid #004A91;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sidebar-link:focus-visible {
+  outline: 2px solid #004A91;
+  outline-offset: -2px;
+}
+
+/* Remove default outline but keep for keyboard users */
+.sidebar-item:focus:not(:focus-visible),
+.sidebar-link:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .sidebar-item-icon {
   display: flex;
   align-items: center;
