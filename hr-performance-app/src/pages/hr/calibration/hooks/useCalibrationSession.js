@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { calibrationApi } from '../../../../services/api';
 
 /**
@@ -7,33 +7,63 @@ import { calibrationApi } from '../../../../services/api';
  * @returns {Object} Session state and handlers
  */
 export function useCalibrationSession(sessionId) {
-  const [session, setSession] = useState(null);
-  const [items, setItems] = useState([]);
-  const [distribution, setDistribution] = useState(null);
-  const [anomalies, setAnomalies] = useState([]);
-  const [comparison, setComparison] = useState(null);
+  // Data state - combined related states
+  const [sessionData, setSessionData] = useState({
+    session: null,
+    items: [],
+    distribution: null,
+    anomalies: [],
+    comparison: null,
+  });
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [selectedCell, setSelectedCell] = useState(null);
-  const [expandedItemId, setExpandedItemId] = useState(null);
-  const [activeTab, setActiveTab] = useState('grid');
-  const [isStarting, setIsStarting] = useState(false);
-  const [isCompleting, setIsCompleting] = useState(false);
+  // UI state - combined related states
+  const [uiState, setUiState] = useState({
+    isLoading: true,
+    error: null,
+    selectedCell: null,
+    expandedItemId: null,
+    activeTab: 'grid',
+  });
 
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ name: '', notes: '', targetDistribution: {} });
-  const [isSaving, setIsSaving] = useState(false);
+  // Operation state - combined action loading states
+  const [operationState, setOperationState] = useState({
+    isStarting: false,
+    isCompleting: false,
+    isSaving: false,
+  });
+
+  // Edit modal state
+  const [editModalState, setEditModalState] = useState({
+    isOpen: false,
+    form: { name: '', notes: '', targetDistribution: {} },
+  });
+
+  // Confirmation modal state (replaces native confirm())
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    onConfirm: null,
+  });
+
+  // Ref for tracking mounted state to prevent memory leaks
+  const mountedRef = useRef(true);
 
   const loadSession = useCallback(async () => {
+    if (!mountedRef.current) return;
+
     try {
-      setIsLoading(true);
-      setError(null);
+      setUiState(prev => ({ ...prev, isLoading: true, error: null }));
 
-      const sessionData = await calibrationApi.getSession(sessionId);
-      setSession(sessionData);
+      const session = await calibrationApi.getSession(sessionId);
 
-      if (['IN_PROGRESS', 'PENDING_APPROVAL', 'COMPLETED'].includes(sessionData.status)) {
+      // Check if still mounted before updating state
+      if (!mountedRef.current) return;
+
+      let items = [];
+      let distribution = null;
+      let anomalies = [];
+      let comparison = null;
+
+      if (['IN_PROGRESS', 'PENDING_APPROVAL', 'COMPLETED'].includes(session.status)) {
         const [itemsData, distData, anomalyData, comparisonData] = await Promise.all([
           calibrationApi.getItems(sessionId),
           calibrationApi.getDistribution(sessionId),
@@ -41,51 +71,73 @@ export function useCalibrationSession(sessionId) {
           calibrationApi.getComparison(sessionId).catch(() => null),
         ]);
 
-        setItems(itemsData.items || []);
-        setDistribution(distData);
-        setAnomalies(anomalyData.anomalies || []);
-        setComparison(comparisonData);
+        // Check if still mounted before updating state
+        if (!mountedRef.current) return;
+
+        items = itemsData.items || [];
+        distribution = distData;
+        anomalies = anomalyData.anomalies || [];
+        comparison = comparisonData;
       }
+
+      setSessionData({ session, items, distribution, anomalies, comparison });
     } catch (err) {
+      // Only update error state if still mounted
+      if (!mountedRef.current) return;
       console.error('Failed to load calibration session:', err);
-      setError(err.message);
+      setUiState(prev => ({ ...prev, error: err.message }));
     } finally {
-      setIsLoading(false);
+      if (mountedRef.current) {
+        setUiState(prev => ({ ...prev, isLoading: false }));
+      }
     }
   }, [sessionId]);
 
+  // Effect with cleanup to prevent memory leaks
   useEffect(() => {
+    mountedRef.current = true;
     loadSession();
+
+    return () => {
+      mountedRef.current = false;
+    };
   }, [loadSession]);
 
   const handleStartSession = async () => {
     try {
-      setIsStarting(true);
+      setOperationState(prev => ({ ...prev, isStarting: true }));
       await calibrationApi.startSession(sessionId);
       await loadSession();
     } catch (err) {
       console.error('Failed to start session:', err);
-      setError(err.message);
+      setUiState(prev => ({ ...prev, error: err.message }));
     } finally {
-      setIsStarting(false);
+      setOperationState(prev => ({ ...prev, isStarting: false }));
     }
   };
 
-  const handleCompleteSession = async () => {
-    if (!confirm('Are you sure you want to complete this calibration? All adjusted scores will be applied to the reviews.')) {
-      return;
-    }
+  // Opens confirmation modal instead of native confirm()
+  const handleCompleteSession = () => {
+    setConfirmModal({
+      isOpen: true,
+      onConfirm: async () => {
+        try {
+          setOperationState(prev => ({ ...prev, isCompleting: true }));
+          await calibrationApi.completeSession(sessionId, { applyChanges: true });
+          await loadSession();
+        } catch (err) {
+          console.error('Failed to complete session:', err);
+          setUiState(prev => ({ ...prev, error: err.message }));
+        } finally {
+          setOperationState(prev => ({ ...prev, isCompleting: false }));
+          setConfirmModal({ isOpen: false, onConfirm: null });
+        }
+      },
+    });
+  };
 
-    try {
-      setIsCompleting(true);
-      await calibrationApi.completeSession(sessionId, { applyChanges: true });
-      await loadSession();
-    } catch (err) {
-      console.error('Failed to complete session:', err);
-      setError(err.message);
-    } finally {
-      setIsCompleting(false);
-    }
+  const handleConfirmModalClose = () => {
+    setConfirmModal({ isOpen: false, onConfirm: null });
   };
 
   const handleAdjustItem = async (itemId, adjustmentValues) => {
@@ -95,11 +147,17 @@ export function useCalibrationSession(sessionId) {
         calibrationApi.getItems(sessionId),
         calibrationApi.getDistribution(sessionId),
       ]);
-      setItems(itemsData.items || []);
-      setDistribution(distData);
+      if (!mountedRef.current) return;
+      setSessionData(prev => ({
+        ...prev,
+        items: itemsData.items || [],
+        distribution: distData,
+      }));
     } catch (err) {
       console.error('Failed to adjust item:', err);
-      setError(err.message);
+      if (mountedRef.current) {
+        setUiState(prev => ({ ...prev, error: err.message }));
+      }
     }
   };
 
@@ -107,59 +165,87 @@ export function useCalibrationSession(sessionId) {
     try {
       await calibrationApi.flagItem(sessionId, itemId, flagData);
       const itemsData = await calibrationApi.getItems(sessionId);
-      setItems(itemsData.items || []);
+      if (!mountedRef.current) return;
+      setSessionData(prev => ({ ...prev, items: itemsData.items || [] }));
     } catch (err) {
       console.error('Failed to flag item:', err);
-      setError(err.message);
+      if (mountedRef.current) {
+        setUiState(prev => ({ ...prev, error: err.message }));
+      }
     }
   };
 
   const handleAnomalyClick = () => {
-    setActiveTab('list');
+    setUiState(prev => ({ ...prev, activeTab: 'list' }));
   };
 
   const handleOpenEditModal = () => {
-    setEditForm({
-      name: session?.name || '',
-      notes: session?.notes || '',
-      targetDistribution: session?.targetDistribution || { topTalent: 20, solid: 70, concern: 10 },
+    setEditModalState({
+      isOpen: true,
+      form: {
+        name: sessionData.session?.name || '',
+        notes: sessionData.session?.notes || '',
+        targetDistribution: sessionData.session?.targetDistribution || { topTalent: 20, solid: 70, concern: 10 },
+      },
     });
-    setIsEditModalOpen(true);
   };
 
   const handleCloseEditModal = () => {
-    setIsEditModalOpen(false);
+    setEditModalState(prev => ({ ...prev, isOpen: false }));
   };
 
   const handleEditSession = async () => {
     try {
-      setIsSaving(true);
-      setError(null);
-      await calibrationApi.updateSession(sessionId, editForm);
+      setOperationState(prev => ({ ...prev, isSaving: true }));
+      setUiState(prev => ({ ...prev, error: null }));
+      await calibrationApi.updateSession(sessionId, editModalState.form);
       await loadSession();
-      setIsEditModalOpen(false);
+      setEditModalState(prev => ({ ...prev, isOpen: false }));
     } catch (err) {
       console.error('Failed to update session:', err);
-      setError(err.message);
+      setUiState(prev => ({ ...prev, error: err.message }));
     } finally {
-      setIsSaving(false);
+      setOperationState(prev => ({ ...prev, isSaving: false }));
     }
   };
 
   const handleExpandToggle = (itemId) => {
-    setExpandedItemId(expandedItemId === itemId ? null : itemId);
+    setUiState(prev => ({
+      ...prev,
+      expandedItemId: prev.expandedItemId === itemId ? null : itemId,
+    }));
   };
+
+  const setSelectedCell = (cell) => {
+    setUiState(prev => ({ ...prev, selectedCell: cell }));
+  };
+
+  const setActiveTab = (tab) => {
+    setUiState(prev => ({ ...prev, activeTab: tab }));
+  };
+
+  const setEditForm = (form) => {
+    setEditModalState(prev => ({ ...prev, form }));
+  };
+
+  // Derived state
+  const { session, items, distribution, anomalies, comparison } = sessionData;
+  const { isLoading, error, selectedCell, expandedItemId, activeTab } = uiState;
+  const { isStarting, isCompleting, isSaving } = operationState;
+  const { isOpen: isEditModalOpen, form: editForm } = editModalState;
 
   const isEditable = session?.status === 'IN_PROGRESS';
   const canStart = session && ['DRAFT', 'SCHEDULED'].includes(session.status);
   const canComplete = session?.status === 'IN_PROGRESS';
 
   return {
+    // Data
     session,
     items,
     distribution,
     anomalies,
     comparison,
+    // UI state
     isLoading,
     error,
     selectedCell,
@@ -167,15 +253,21 @@ export function useCalibrationSession(sessionId) {
     expandedItemId,
     activeTab,
     setActiveTab,
+    // Operation state
     isStarting,
     isCompleting,
     isEditModalOpen,
     editForm,
     setEditForm,
     isSaving,
+    // Derived
     isEditable,
     canStart,
     canComplete,
+    // Confirmation modal (replaces native confirm)
+    confirmModal,
+    handleConfirmModalClose,
+    // Handlers
     handleStartSession,
     handleCompleteSession,
     handleAdjustItem,

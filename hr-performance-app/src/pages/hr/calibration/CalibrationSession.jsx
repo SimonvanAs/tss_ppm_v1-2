@@ -6,6 +6,7 @@ import {
   SessionDraftState,
   SessionContent,
   EditSessionModal,
+  ConfirmationModal,
 } from './components';
 import '../../Pages.css';
 
@@ -35,6 +36,8 @@ export function CalibrationSession() {
     isEditable,
     canStart,
     canComplete,
+    confirmModal,
+    handleConfirmModalClose,
     handleStartSession,
     handleCompleteSession,
     handleAdjustItem,
@@ -124,6 +127,17 @@ export function CalibrationSession() {
         isSaving={isSaving}
         onSave={handleEditSession}
         onClose={handleCloseEditModal}
+      />
+
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        title={t('pages.calibration.session.completeTitle') || 'Complete Calibration'}
+        message={t('pages.calibration.session.completeConfirmation') || 'Are you sure you want to complete this calibration? All adjusted scores will be applied to the reviews.'}
+        confirmLabel={t('pages.calibration.session.completeSession') || 'Complete Session'}
+        isLoading={isCompleting}
+        onConfirm={confirmModal.onConfirm}
+        onClose={handleConfirmModalClose}
+        variant="warning"
       />
     </div>
   );
