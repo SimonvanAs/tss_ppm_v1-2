@@ -4,15 +4,9 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { reviewsApi, usersApi } from '../../services/api';
 import { roundToGridPosition, getGridColor } from '../../utils/analyticsUtils';
+import { GRID_LABELS } from '../../utils/gridHelpers';
 import { BUFilter } from '../../components/BUFilter';
 import '../Pages.css';
-
-// Grid position labels
-const GRID_LABELS = {
-  '1-1': 'C1', '2-1': 'B1', '3-1': 'A1',
-  '1-2': 'C2', '2-2': 'B2', '3-2': 'A2',
-  '1-3': 'C3', '2-3': 'B3', '3-3': 'A3',
-};
 
 export function Reports() {
   const { t } = useLanguage();
