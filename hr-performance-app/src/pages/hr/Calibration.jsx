@@ -1,22 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { calibrationApi, adminApi } from '../../services/api';
+import { calibrationApi } from '../../services/api';
+import { BUFilter } from '../../components/BUFilter';
 import '../Pages.css';
 
 export function Calibration() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
-  const [businessUnits, setBusinessUnits] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedBUs, setSelectedBUs] = useState([]);
 
   const [filters, setFilters] = useState({
     year: new Date().getFullYear(),
     status: '',
-    businessUnitId: '',
   });
+
+  const handleBUChange = useCallback((newBUs) => {
+    setSelectedBUs(newBUs);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -27,17 +31,12 @@ export function Calibration() {
       setIsLoading(true);
       setError(null);
 
-      const [sessionsData, busData] = await Promise.all([
-        calibrationApi.getSessions({
-          year: filters.year,
-          ...(filters.status && { status: filters.status }),
-          ...(filters.businessUnitId && { businessUnitId: filters.businessUnitId }),
-        }),
-        adminApi.getBusinessUnits().catch(() => ({ businessUnits: [] })),
-      ]);
+      const sessionsData = await calibrationApi.getSessions({
+        year: filters.year,
+        ...(filters.status && { status: filters.status }),
+      });
 
       setSessions(sessionsData.sessions || []);
-      setBusinessUnits(busData.businessUnits || busData || []);
     } catch (err) {
       console.error('Failed to load calibration sessions:', err);
       setError(err.message);
@@ -45,6 +44,14 @@ export function Calibration() {
       setIsLoading(false);
     }
   };
+
+  // Filter sessions by selected BUs (client-side filtering for multi-select)
+  const filteredSessions = sessions.filter(session => {
+    if (selectedBUs.length === 0) return true;
+    // Session may have businessUnitId directly or in nested object
+    const sessionBuId = session.businessUnitId || session.businessUnit?.id;
+    return sessionBuId ? selectedBUs.includes(sessionBuId) : true;
+  });
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -150,29 +157,21 @@ export function Calibration() {
             </select>
           </div>
 
-          {businessUnits.length > 0 && (
-            <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#666', marginBottom: 4 }}>
-                {t('pages.calibration.businessUnit') || 'Business Unit'}
-              </label>
-              <select
-                value={filters.businessUnitId}
-                onChange={(e) => setFilters(f => ({ ...f, businessUnitId: e.target.value }))}
-                className="filter-select"
-              >
-                <option value="">{t('common.all') || 'All'}</option>
-                {businessUnits.map(bu => (
-                  <option key={bu.id} value={bu.id}>{bu.name}</option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div>
+            <label style={{ display: 'block', fontSize: '0.75rem', color: '#666', marginBottom: 4 }}>
+              {t('pages.calibration.businessUnit') || 'Business Unit'}
+            </label>
+            <BUFilter
+              selectedBUs={selectedBUs}
+              onBUChange={handleBUChange}
+            />
+          </div>
         </div>
       </div>
 
       {/* Sessions Table */}
       <div className="card">
-        {sessions.length === 0 ? (
+        {filteredSessions.length === 0 ? (
           <div className="empty-state">
             <svg className="empty-state-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/>
@@ -194,7 +193,7 @@ export function Calibration() {
               </tr>
             </thead>
             <tbody>
-              {sessions.map((session) => (
+              {filteredSessions.map((session) => (
                 <tr
                   key={session.id}
                   onClick={() => handleRowClick(session.id)}

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { reviewsApi, usersApi } from '../../services/api';
+import { BUFilter } from '../../components/BUFilter';
 import '../Pages.css';
 
 export function AllReviews() {
@@ -10,11 +11,16 @@ export function AllReviews() {
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedBUs, setSelectedBUs] = useState([]);
   const [filters, setFilters] = useState({
     year: new Date().getFullYear(),
     status: '',
     search: '',
   });
+
+  const handleBUChange = useCallback((newBUs) => {
+    setSelectedBUs(newBUs);
+  }, []);
 
   useEffect(() => {
     loadData();
@@ -68,11 +74,25 @@ export function AllReviews() {
   };
 
   const filteredReviews = reviews.filter(review => {
-    if (!filters.search) return true;
     const employee = getEmployee(review.employeeId);
-    if (!employee) return false;
-    const fullName = `${employee.firstName} ${employee.lastName}`.toLowerCase();
-    return fullName.includes(filters.search.toLowerCase());
+
+    // Filter by BU
+    if (selectedBUs.length > 0) {
+      if (!employee || !selectedBUs.includes(employee.businessUnitId)) {
+        return false;
+      }
+    }
+
+    // Filter by search
+    if (filters.search) {
+      if (!employee) return false;
+      const fullName = `${employee.firstName} ${employee.lastName}`.toLowerCase();
+      if (!fullName.includes(filters.search.toLowerCase())) {
+        return false;
+      }
+    }
+
+    return true;
   });
 
   const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
@@ -145,6 +165,16 @@ export function AllReviews() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '0.75rem', color: '#666', marginBottom: 4 }}>
+              {t('pages.calibration.businessUnit') || 'Business Unit'}
+            </label>
+            <BUFilter
+              selectedBUs={selectedBUs}
+              onBUChange={handleBUChange}
+            />
           </div>
 
           <div style={{ flex: 1, minWidth: 200 }}>

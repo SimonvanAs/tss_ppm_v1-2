@@ -1,9 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { reviewsApi, usersApi, adminApi } from '../../services/api';
+import { reviewsApi, usersApi } from '../../services/api';
 import { roundToGridPosition, getGridColor } from '../../utils/analyticsUtils';
+import { BUFilter } from '../../components/BUFilter';
 import '../Pages.css';
 
 // Grid position labels
@@ -18,33 +19,34 @@ export function Reports() {
   const { user } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [users, setUsers] = useState([]);
-  const [businessUnits, setBusinessUnits] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedBUs, setSelectedBUs] = useState([]);
 
   const [filters, setFilters] = useState({
     year: new Date().getFullYear(),
-    businessUnitId: '',
   });
+
+  const handleBUChange = useCallback((newBUs) => {
+    setSelectedBUs(newBUs);
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, [filters.year, filters.businessUnitId]);
+  }, [filters.year]);
 
   const loadData = async () => {
     try {
       setIsLoading(true);
       setError(null);
 
-      const [reviewsData, usersData, busData] = await Promise.all([
+      const [reviewsData, usersData] = await Promise.all([
         reviewsApi.list({ year: filters.year }),
         usersApi.list(),
-        adminApi.getBusinessUnits().catch(() => ({ businessUnits: [] })),
       ]);
 
       setReviews(reviewsData.reviews || []);
       setUsers(usersData.data || []);
-      setBusinessUnits(busData.businessUnits || busData || []);
     } catch (err) {
       console.error('Failed to load reports data:', err);
       setError(err.message);
@@ -55,10 +57,10 @@ export function Reports() {
 
   // Calculate statistics
   const stats = useMemo(() => {
-    const filteredReviews = filters.businessUnitId
+    const filteredReviews = selectedBUs.length > 0
       ? reviews.filter(r => {
           const emp = users.find(u => u.id === r.employeeId);
-          return emp?.businessUnitId === filters.businessUnitId;
+          return emp?.businessUnitId && selectedBUs.includes(emp.businessUnitId);
         })
       : reviews;
 
@@ -96,14 +98,22 @@ export function Reports() {
       avgHow: scoredReviews.length > 0 ? (totalHow / scoredReviews.length).toFixed(2) : '-',
       gridDistribution,
     };
-  }, [reviews, users, filters.businessUnitId]);
+  }, [reviews, users, selectedBUs]);
 
   const handleExport = (format) => {
     // Create CSV content for export
     const headers = ['Employee', 'Email', 'Business Unit', 'WHAT Score', 'HOW Score', 'Grid Position', 'Status'];
-    const rows = reviews.map(r => {
+
+    // Filter reviews by selected BUs for export
+    const reviewsToExport = selectedBUs.length > 0
+      ? reviews.filter(r => {
+          const emp = users.find(u => u.id === r.employeeId);
+          return emp?.businessUnitId && selectedBUs.includes(emp.businessUnitId);
+        })
+      : reviews;
+
+    const rows = reviewsToExport.map(r => {
       const emp = users.find(u => u.id === r.employeeId);
-      const bu = businessUnits.find(b => b.id === emp?.businessUnitId);
       const whatScore = r.whatScoreEndYear || r.whatScoreMidYear;
       const howScore = r.howScoreEndYear || r.howScoreMidYear;
       let gridPos = '-';
@@ -117,7 +127,7 @@ export function Reports() {
       return [
         emp ? `${emp.firstName} ${emp.lastName}` : 'Unknown',
         emp?.email || '',
-        bu?.name || '',
+        emp?.businessUnit?.name || emp?.businessUnitName || '',
         whatScore ? whatScore.toFixed(2) : '',
         howScore ? howScore.toFixed(2) : '',
         gridPos,
@@ -203,23 +213,15 @@ export function Reports() {
             </select>
           </div>
 
-          {businessUnits.length > 0 && (
-            <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#666', marginBottom: 4 }}>
-                {t('pages.calibration.businessUnit') || 'Business Unit'}
-              </label>
-              <select
-                value={filters.businessUnitId}
-                onChange={(e) => setFilters(f => ({ ...f, businessUnitId: e.target.value }))}
-                className="filter-select"
-              >
-                <option value="">{t('common.all') || 'All'}</option>
-                {businessUnits.map(bu => (
-                  <option key={bu.id} value={bu.id}>{bu.name}</option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div>
+            <label style={{ display: 'block', fontSize: '0.75rem', color: '#666', marginBottom: 4 }}>
+              {t('pages.calibration.businessUnit') || 'Business Unit'}
+            </label>
+            <BUFilter
+              selectedBUs={selectedBUs}
+              onBUChange={handleBUChange}
+            />
+          </div>
 
           <div style={{ marginLeft: 'auto' }}>
             <Link to="/calibration" className="btn btn-secondary">
