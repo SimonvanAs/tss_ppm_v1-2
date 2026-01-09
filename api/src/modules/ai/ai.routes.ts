@@ -146,6 +146,7 @@ function handleAnthropicError(
 const requestBodySchema = {
   type: 'object',
   required: ['text'],
+  additionalProperties: false,
   properties: {
     text: {
       type: 'string',
@@ -156,7 +157,16 @@ const requestBodySchema = {
     context: {
       type: 'object',
       description: 'Optional context for the AI',
-      additionalProperties: true,
+      additionalProperties: false,
+      properties: {
+        employeeName: { type: 'string', maxLength: 200 },
+        role: { type: 'string', maxLength: 200 },
+        department: { type: 'string', maxLength: 200 },
+        reviewPeriod: { type: 'string', maxLength: 100 },
+        feedbackType: { type: 'string', enum: ['positive', 'constructive', 'general'] },
+        competency: { type: 'string', maxLength: 200 },
+        score: { type: 'number', minimum: 1, maximum: 3 },
+      },
     },
   },
 };
