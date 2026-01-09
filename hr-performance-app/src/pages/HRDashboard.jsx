@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { reviewsApi, usersApi } from '../services/api';
+import { formatDate } from '../utils/dateHelpers';
 import './Pages.css';
 
 export function HRDashboard() {
@@ -87,11 +88,6 @@ export function HRDashboard() {
       case 'COMPLETED': return 'completed';
       default: return 'in-progress';
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
   };
 
   if (isLoading) {

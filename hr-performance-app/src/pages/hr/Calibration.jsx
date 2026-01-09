@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { calibrationApi } from '../../services/api';
 import { BUFilter } from '../../components/BUFilter';
+import { formatDate } from '../../utils/dateHelpers';
 import '../Pages.css';
 
 export function Calibration() {
@@ -63,11 +64,6 @@ export function Calibration() {
       case 'CANCELLED': return '#DC3545';
       default: return '#6c757d';
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
   };
 
   const toCamelCase = (str) => {

@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { reviewsApi, usersApi } from '../../services/api';
 import { BUFilter } from '../../components/BUFilter';
 import { getScoreClass } from '../../utils/scoreHelpers';
+import { formatDate } from '../../utils/dateHelpers';
 import '../Pages.css';
 
 export function AllReviews() {
@@ -60,11 +61,6 @@ export function AllReviews() {
       case 'COMPLETED': return 'completed';
       default: return 'in-progress';
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
   };
 
   const filteredReviews = reviews.filter(review => {

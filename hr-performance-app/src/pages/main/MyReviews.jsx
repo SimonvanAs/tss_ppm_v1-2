@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { reviewsApi } from '../../services/api';
 import { SignatureStatus } from '../../components/SignatureStatus';
 import { getScoreClass } from '../../utils/scoreHelpers';
+import { formatDate } from '../../utils/dateHelpers';
 import '../Pages.css';
 
 export function MyReviews() {
@@ -50,11 +51,6 @@ export function MyReviews() {
     setReviews(prev =>
       prev.map(r => (r.id === reviewId ? { ...r, status: newStatus } : r))
     );
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
   };
 
   const isEditable = (review) => {

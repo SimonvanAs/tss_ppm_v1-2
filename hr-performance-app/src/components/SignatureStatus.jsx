@@ -3,6 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { reviewsApi } from '../services/api';
 import { SignatureModal } from './SignatureModal';
 import { generateSignedReviewPDF } from '../utils/signedPdfGenerator';
+import { formatDateTime } from '../utils/dateHelpers';
 import './SignatureModal.css';
 
 /**
@@ -55,11 +56,6 @@ export function SignatureStatus({
     if (onStatusChange) {
       onStatusChange(result.status);
     }
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleString();
   };
 
   const handleDownloadPDF = async () => {

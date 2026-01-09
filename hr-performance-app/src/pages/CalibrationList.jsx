@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { calibrationApi, adminApi } from '../services/api';
+import { formatDate, formatDateTime } from '../utils/dateHelpers';
 import './Pages.css';
 
 export function CalibrationList() {
@@ -58,16 +59,6 @@ export function CalibrationList() {
       case 'CANCELLED': return '#DC3545';
       default: return '#6c757d';
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const formatDateTime = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleString();
   };
 
   // Convert API enum values to camelCase for translation keys

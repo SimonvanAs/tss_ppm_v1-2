@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { reviewsApi, usersApi } from '../../services/api';
+import { formatDate } from '../../utils/dateHelpers';
 import '../Pages.css';
 
 export function Approvals() {
@@ -89,11 +90,6 @@ export function Approvals() {
       case 'DELETE': return t('pages.approvals.deleteGoal');
       default: return type;
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString();
   };
 
   if (isLoading) {
