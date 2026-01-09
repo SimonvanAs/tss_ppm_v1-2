@@ -1,13 +1,8 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
-import { FormProvider } from './contexts/FormContext';
-import { WhisperProvider } from './contexts/WhisperContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { Header } from './components/Header';
-import { Sidebar } from './components/sidebar';
-import { WhisperLoadingBanner } from './components/WhisperLoadingBanner';
+import { RouteProviders } from './components/RouteProviders';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import {
   // Main pages
@@ -80,67 +75,6 @@ function AuthErrorScreen({ error, onRetry }) {
   );
 }
 
-// Page wrapper with sidebar layout
-function PageWrapper({ children, showSidebar = true }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Close sidebar on route change (mobile)
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
-
-  const handleCloseSidebar = () => setSidebarOpen(false);
-
-  return (
-    <div className={`app ${showSidebar ? 'with-sidebar' : ''}`}>
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      {showSidebar && (
-        <Sidebar isOpen={sidebarOpen} onClose={handleCloseSidebar} />
-      )}
-      <div className="app-main-wrapper">
-        <Header
-          onMenuClick={() => setSidebarOpen(true)}
-          showMenuButton={showSidebar}
-        />
-        <main id="main-content" className="main-content">
-          {children}
-        </main>
-        <footer className="app-footer" role="contentinfo">
-          <span className="app-footer-ai">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5z"/>
-            </svg>
-            <span>Made with AI assistance</span>
-          </span>
-          <div className="app-footer-links">
-            <button
-              className="app-footer-link privacy-link"
-              onClick={() => navigate('/privacy')}
-            >
-              Privacy Policy
-            </button>
-            <span className="app-footer-separator">|</span>
-            <a
-              href="https://github.com/SimonvanAs/tss_ppm"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="app-footer-link"
-            >
-              View source code on GitHub
-              <span className="sr-only"> (opens in new tab)</span>
-            </a>
-          </div>
-        </footer>
-        <WhisperLoadingBanner />
-      </div>
-    </div>
-  );
-}
-
 // Privacy page component
 function PrivacyPage() {
   const navigate = useNavigate();
@@ -179,15 +113,9 @@ function AppRouter() {
         path="/"
         element={
           <ProtectedRoute>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <Dashboard />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <Dashboard />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -196,15 +124,9 @@ function AppRouter() {
         path="/my-reviews"
         element={
           <ProtectedRoute>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <MyReviews />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <MyReviews />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -213,15 +135,9 @@ function AppRouter() {
         path="/review/new"
         element={
           <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <NewReview />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <NewReview />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -230,15 +146,9 @@ function AppRouter() {
         path="/team"
         element={
           <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <TeamOverview />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <TeamOverview />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -247,15 +157,9 @@ function AppRouter() {
         path="/approvals"
         element={
           <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <Approvals />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <Approvals />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -264,15 +168,9 @@ function AppRouter() {
         path="/nine-grid"
         element={
           <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <NineGrid />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <NineGrid />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -281,15 +179,9 @@ function AppRouter() {
         path="/hr/dashboard"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <HRDashboard />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <HRDashboard />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -298,15 +190,9 @@ function AppRouter() {
         path="/hr/reviews"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <AllReviews />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <AllReviews />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -316,15 +202,9 @@ function AppRouter() {
         path="/history"
         element={
           <ProtectedRoute>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <HistoryDashboard />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <HistoryDashboard />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -334,15 +214,9 @@ function AppRouter() {
         path="/history/:userId"
         element={
           <ProtectedRoute roles={['MANAGER', 'HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <HistoryDashboard />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <HistoryDashboard />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -352,15 +226,9 @@ function AppRouter() {
         path="/analytics"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <AnalyticsDashboard />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <AnalyticsDashboard />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -370,15 +238,9 @@ function AppRouter() {
         path="/calibration"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <CalibrationList />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <CalibrationList />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -387,15 +249,9 @@ function AppRouter() {
         path="/calibration/:id"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <CalibrationSession />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <CalibrationSession />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -404,15 +260,9 @@ function AppRouter() {
         path="/calibration/:id/report"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <CalibrationReport />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <CalibrationReport />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -422,15 +272,9 @@ function AppRouter() {
         path="/admin"
         element={
           <ProtectedRoute roles={['HR', 'ADMIN']}>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper showSidebar={false}>
-                    <AdminLayout />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders showSidebar={false}>
+              <AdminLayout />
+            </RouteProviders>
           </ProtectedRoute>
         }
       >
@@ -476,13 +320,9 @@ function AppRouter() {
         path="/review/:reviewId"
         element={
           <ProtectedRoute>
-            <LanguageProvider>
-              <WhisperProvider>
-                <PageWrapper showSidebar={false}>
-                  <ReviewForm />
-                </PageWrapper>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders showSidebar={false} includeFormProvider={false}>
+              <ReviewForm />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
@@ -492,15 +332,9 @@ function AppRouter() {
         path="*"
         element={
           <ProtectedRoute>
-            <LanguageProvider>
-              <WhisperProvider>
-                <FormProvider>
-                  <PageWrapper>
-                    <NotFound />
-                  </PageWrapper>
-                </FormProvider>
-              </WhisperProvider>
-            </LanguageProvider>
+            <RouteProviders>
+              <NotFound />
+            </RouteProviders>
           </ProtectedRoute>
         }
       />
