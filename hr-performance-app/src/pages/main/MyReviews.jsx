@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { reviewsApi } from '../../services/api';
 import { SignatureStatus } from '../../components/SignatureStatus';
+import { getScoreClass } from '../../utils/scoreHelpers';
 import '../Pages.css';
 
 export function MyReviews() {
@@ -49,13 +50,6 @@ export function MyReviews() {
     setReviews(prev =>
       prev.map(r => (r.id === reviewId ? { ...r, status: newStatus } : r))
     );
-  };
-
-  const getScoreClass = (score) => {
-    if (!score) return '';
-    if (score < 1.67) return 'low';
-    if (score < 2.34) return 'medium';
-    return 'high';
   };
 
   const formatDate = (dateString) => {

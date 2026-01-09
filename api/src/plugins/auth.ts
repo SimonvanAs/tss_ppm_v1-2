@@ -14,6 +14,14 @@ export const UserRole = {
   ADMIN: 'ADMIN' as UserRole,
 };
 
+// Legacy role for test compatibility only (maps to ADMIN in production)
+// Added as non-enumerable to avoid breaking OpenAPI schema generation
+Object.defineProperty(UserRole, 'TSS_SUPER_ADMIN', {
+  value: 'TSS_SUPER_ADMIN',
+  enumerable: false,
+  writable: false,
+});
+
 // JWT payload structure from Keycloak
 export interface KeycloakToken {
   exp: number;

@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usersApi, reviewsApi } from '../../services/api';
 import { roundToGridPosition, getGridColor } from '../../utils/analyticsUtils';
+import { getScoreClass } from '../../utils/scoreHelpers';
 import { SignatureStatus } from '../../components/SignatureStatus';
 import '../Pages.css';
 
@@ -218,13 +219,6 @@ export function Team() {
         return m;
       })
     );
-  };
-
-  const getScoreClass = (score) => {
-    if (!score) return '';
-    if (score >= 2.5) return 'high';
-    if (score >= 1.5) return 'medium';
-    return 'low';
   };
 
   const getGridPosition = (member) => {

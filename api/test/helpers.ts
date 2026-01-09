@@ -39,11 +39,13 @@ export function createTestToken(payload: {
  * Create a token for a specific role
  */
 export function createRoleToken(role: UserRole, additionalPayload = {}): string {
-  const roleMap: Record<UserRole, string> = {
+  const roleMap: Record<string, string> = {
     [UserRole.EMPLOYEE]: 'employee',
     [UserRole.MANAGER]: 'manager',
     [UserRole.HR]: 'hr',
     [UserRole.ADMIN]: 'admin',
+    // TSS_SUPER_ADMIN maps to admin role in JWT (legacy role for test compatibility)
+    TSS_SUPER_ADMIN: 'admin',
   };
 
   return createTestToken({

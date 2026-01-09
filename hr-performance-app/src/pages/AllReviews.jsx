@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { reviewsApi, usersApi } from '../services/api';
+import { getScoreClass } from '../utils/scoreHelpers';
 import './Pages.css';
 
 export function AllReviews() {
@@ -53,13 +54,6 @@ export function AllReviews() {
       case 'COMPLETED': return 'completed';
       default: return 'in-progress';
     }
-  };
-
-  const getScoreClass = (score) => {
-    if (!score) return '';
-    if (score < 1.67) return 'low';
-    if (score < 2.34) return 'medium';
-    return 'high';
   };
 
   const formatDate = (dateString) => {
