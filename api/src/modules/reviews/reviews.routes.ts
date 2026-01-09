@@ -186,7 +186,13 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         hrUser: {
           select: { id: true, firstName: true, lastName: true, email: true, keycloakId: true },
         },
-        tovLevel: true,
+        tovLevel: {
+          include: {
+            competencyLevels: {
+              orderBy: { sortOrder: 'asc' },
+            },
+          },
+        },
         stages: {
           orderBy: { stageType: 'asc' },
         },
@@ -210,7 +216,7 @@ export const reviewsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
           orderBy: { requestedAt: 'desc' },
         },
       },
-    });
+    }) as any;
 
     if (!review) {
       return reply.status(404).send({

@@ -262,19 +262,22 @@ export function ReviewProvider({ children, reviewId }) {
   const canEditGoals = useCallback(() => {
     if (!review || !user) return false;
 
-    // In goal setting stage, employee can edit
-    if (review.status === 'GOAL_SETTING' && review.employeeId === user.id) {
+    // Editable stages: DRAFT and GOAL_SETTING
+    const editableStages = ['DRAFT', 'GOAL_SETTING'];
+    if (!editableStages.includes(review.status)) return false;
+
+    // Employee can edit their own review
+    if (review.employeeId === user.id) {
       return true;
     }
 
-    // Manager can always edit during goal setting
-    if (review.status === 'GOAL_SETTING' && review.managerId === user.id) {
+    // Manager can edit their reports' reviews
+    if (review.managerId === user.id) {
       return true;
     }
 
-    // HR and admin can always edit in goal setting
-    if (review.status === 'GOAL_SETTING' &&
-        ['HR', 'ADMIN'].includes(user.role)) {
+    // HR and admin can always edit
+    if (['HR', 'ADMIN'].includes(user.role)) {
       return true;
     }
 
