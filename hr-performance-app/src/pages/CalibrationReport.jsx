@@ -8,6 +8,7 @@ import {
   CalibrationDistributionBar,
   DistributionComparison,
 } from '../components/calibration';
+import { formatDate } from '../utils/dateHelpers';
 import './CalibrationReport.css';
 
 // Helper to get grid position label
@@ -15,18 +16,6 @@ function getGridLabel(what, how) {
   const col = what < 1.67 ? 'A' : what < 2.34 ? 'B' : 'C';
   const row = how < 1.67 ? '1' : how < 2.34 ? '2' : '3';
   return `${col}${row}`;
-}
-
-// Format date
-function formatDate(dateString) {
-  if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 export function CalibrationReport() {
@@ -231,19 +220,19 @@ export function CalibrationReport() {
           {session.scheduledAt && (
             <div className="timeline-item">
               <span className="timeline-label">{t('pages.calibration.session.scheduledFor')}</span>
-              <span className="timeline-value">{formatDate(session.scheduledAt)}</span>
+              <span className="timeline-value">{formatDate(session.scheduledAt, 'medium')}</span>
             </div>
           )}
           {session.startedAt && (
             <div className="timeline-item">
               <span className="timeline-label">{t('pages.calibration.session.startedAt')}</span>
-              <span className="timeline-value">{formatDate(session.startedAt)}</span>
+              <span className="timeline-value">{formatDate(session.startedAt, 'medium')}</span>
             </div>
           )}
           {session.completedAt && (
             <div className="timeline-item">
               <span className="timeline-label">{t('pages.calibration.session.completedAt')}</span>
-              <span className="timeline-value">{formatDate(session.completedAt)}</span>
+              <span className="timeline-value">{formatDate(session.completedAt, 'medium')}</span>
             </div>
           )}
         </div>
@@ -340,7 +329,7 @@ export function CalibrationReport() {
                         {item.adjustedBy?.displayName || item.adjustedBy?.email || '-'}
                       </td>
                       <td>
-                        {formatDate(item.adjustedAt)}
+                        {formatDate(item.adjustedAt, 'medium')}
                       </td>
                     </tr>
                   );

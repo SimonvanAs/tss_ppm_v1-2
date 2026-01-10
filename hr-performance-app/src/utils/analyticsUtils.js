@@ -39,6 +39,11 @@ export const PERFORMANCE_TIERS = {
   },
 };
 
+// Grid labels lookup (derived from GRID_POSITIONS)
+export const GRID_LABELS = Object.fromEntries(
+  GRID_POSITIONS.map(p => [p.key, p.label])
+);
+
 // Grid cell colors
 export const GRID_COLORS = {
   '1-1': '#DC3545', // Red - Concern
